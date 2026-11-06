@@ -18,20 +18,18 @@ import charminarBefore from "@/assets/images/edits/charminar-before.jpg";
 import { SITE } from "./constant";
 import type { Edit, Photo } from "./types";
 
-// NOTE: alt texts below are written from the titles only. Please review them
-// against the actual photos and make them more specific where you can.
 export const PHOTOS: Photo[] = [
-    { id: "charminar-landscape", category: "Travel", title: "Charminar landscape", alt: "Charminar in Hyderabad in a wide landscape frame", src: charminarLandscape },
-    { id: "charminar", category: "Travel", title: "Charminar", alt: "Charminar in Hyderabad", src: charminar },
-    { id: "color-street-photography", category: "Travel", title: "City colours", alt: "Colourful street scene in the city", src: colorStreetPhotography },
-    { id: "girl", category: "Portrait", title: "Portrait", alt: "Portrait photograph", src: girl },
-    { id: "roads", category: "Travel", title: "Open roads", alt: "Open road stretching into the distance", src: roads },
-    { id: "street-men", category: "Portrait", title: "Candid portrait", alt: "Candid street portrait", src: streetMen },
-    { id: "street", category: "Travel", title: "Urban streets", alt: "Urban street scene", src: street },
-    { id: "sunlight", category: "Portrait", title: "Natural light", alt: "Portrait in soft natural light", src: sunlight },
-    { id: "cafe", category: "Travel", title: "Cafe", alt: "Cafe scene", src: cafe },
-    { id: "earrings", category: "Portrait", title: "Earrings", alt: "Close-up portrait showing earrings", src: earrings },
-    { id: "flowers", category: "Portrait", title: "Nature", alt: "Flowers in natural light", src: flowers },
+    { id: "charminar-landscape", title: "Charminar landscape", alt: "Charminar in Hyderabad in a wide landscape frame", src: charminarLandscape },
+    { id: "charminar", title: "Charminar", alt: "Charminar in Hyderabad", src: charminar },
+    { id: "color-street-photography", title: "City colours", alt: "Colourful street scene in the city", src: colorStreetPhotography },
+    { id: "girl", title: "Portrait", alt: "Portrait photograph", src: girl },
+    { id: "roads", title: "Open roads", alt: "Open road stretching into the distance", src: roads },
+    { id: "street-men", title: "Candid portrait", alt: "Candid street portrait", src: streetMen },
+    { id: "street", title: "Urban streets", alt: "Urban street scene", src: street },
+    { id: "sunlight", title: "Natural light", alt: "Portrait in soft natural light", src: sunlight },
+    { id: "cafe", title: "Cafe", alt: "Cafe scene", src: cafe },
+    { id: "earrings", title: "Earrings", alt: "Close-up portrait showing earrings", src: earrings },
+    { id: "flowers", title: "Nature", alt: "Flowers in natural light", src: flowers },
 ];
 
 export const HERO_PHOTO_IDS: string[] = [
@@ -42,13 +40,13 @@ export const HERO_PHOTO_IDS: string[] = [
 ];
 
 export const EDITS: Edit[] = [
-    { id: "charminar", title: "Charminar", category: "Travel", before: charminarBefore, after: charminarAfter },
+    { id: "charminar", title: "Charminar", before: charminarBefore, after: charminarAfter },
 ];
 
 export const ABOUT = {
     heading: `Hi, I’m ${SITE.name}`,
-    body: "I’m a portrait and travel photographer based in Hyderabad. I love capturing real moments, people and places in a natural way.",
-    facts: ["Portraits", "Travel", "Hyderabad and beyond"],
+    body: "I’m a portrait and travel photographer. I love capturing real moments, people and places in a natural way.",
+    facts: ["Portraits", "Travel"],
     photo: {
         src: aboutPhoto,
         alt: "Photographer portrait",

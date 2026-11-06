@@ -28,8 +28,9 @@ export function About() {
 
                 <div>
                     <h2 className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-normal tracking-tight">
-                        {ABOUT.heading}
+                        About
                     </h2>
+                    <h3 className="mb-3 text-xl font-medium">{ABOUT.heading}</h3>
                     <p className="max-w-[56ch] text-muted">{ABOUT.body}</p>
                     <ul className="mt-6 flex flex-wrap gap-2.5">
                         {ABOUT.facts.map((fact) => (

@@ -5,19 +5,13 @@ import Image from "next/image";
 import { useState } from "react";
 import { EDITS } from "@/data/data";
 import type { Edit } from "@/data/types";
-import { getRatio } from "@/data/utils";
 
 function Compare({ edit }: { edit: Edit }) {
     const [pos, setPos] = useState(50);
-    // Use the photo's own shape (clamped) instead of a fixed 4:3 so portraits aren't cropped hard.
-    const ratio = Math.min(Math.max(getRatio(edit.after), 0.8), 1.6);
 
     return (
         <figure className="m-0">
-            <div
-                className="relative select-none overflow-hidden rounded-2xl bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-primary"
-                style={{ aspectRatio: ratio }}
-            >
+            <div className="relative aspect-[4/3] select-none overflow-hidden rounded-2xl bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-primary">
                 <div className="absolute inset-0">
                     <Image
                         src={edit.after}
@@ -49,7 +43,7 @@ function Compare({ edit }: { edit: Edit }) {
                     onChange={(e) => setPos(Number(e.target.value))}
                     aria-label={`Compare original and edited: ${edit.title}`}
                     aria-valuetext={`${pos}% original, ${100 - pos}% edited`}
-                    className="compare-range absolute inset-0 m-0 size-full cursor-ew-resize touch-pan-y opacity-0"
+                    className="absolute inset-0 m-0 size-full cursor-ew-resize touch-pan-y opacity-0"
                 />
 
                 <div
@@ -76,9 +70,8 @@ function Compare({ edit }: { edit: Edit }) {
                     After
                 </span>
             </div>
-            <figcaption className="flex justify-between gap-3 px-1 pt-2.5">
+            <figcaption className="px-1 pt-2.5">
                 <span>{edit.title}</span>
-                <span className="text-sm text-muted">{edit.category}</span>
             </figcaption>
         </figure>
     );
@@ -86,12 +79,9 @@ function Compare({ edit }: { edit: Edit }) {
 
 export function Edits() {
     return (
-        <section id="edits" aria-labelledby="edits-title">
+        <section id="edits">
             <div className="wrap py-14 md:py-20">
-                <h2
-                    id="edits-title"
-                    className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-normal tracking-tight"
-                >
+                <h2 className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-normal tracking-tight">
                     Edits
                 </h2>
                 <p className="mb-7 max-w-[56ch] text-muted">

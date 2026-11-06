@@ -107,10 +107,6 @@ export function Hero() {
                             ))}
                         </div>
 
-                        <span className="absolute left-4 top-4 rounded-full bg-bg px-3.5 py-1.5 text-sm font-medium text-ink">
-                            {slides[index]?.category}
-                        </span>
-
                         {count > 1 ? (
                             <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
                                 <div className="pointer-events-auto flex items-center rounded-full bg-black/40 px-3.5 py-2 backdrop-blur-sm">
