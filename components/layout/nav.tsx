@@ -100,7 +100,7 @@ export function Nav() {
                             className="h-8 w-auto max-w-full object-contain md:h-11 [[data-theme=dark]_&]:hidden"
                         />
                         <Image
-                            src="/logo-1.png"
+                            src="/logo.png"
                             alt=""
                             width={280}
                             height={80}
