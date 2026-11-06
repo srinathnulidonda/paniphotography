@@ -53,8 +53,10 @@ export function Work() {
             else if (e.key === "ArrowLeft") step(-1);
             else if (e.key === "ArrowRight") step(1);
             else if (e.key === "Tab") {
-                const items = dialog.current?.querySelectorAll<HTMLElement>("button");
-                if (!items || !items.length) return;
+                const items = Array.from(
+                    dialog.current?.querySelectorAll<HTMLElement>("button") ?? [],
+                ).filter((el) => el.offsetParent !== null);
+                if (!items.length) return;
                 const first = items[0];
                 const last = items[items.length - 1];
                 if (e.shiftKey && document.activeElement === first) {
@@ -174,7 +176,7 @@ export function Work() {
                         type="button"
                         aria-label="Close"
                         onClick={close}
-                        className="absolute right-3 top-3 size-12 rounded-full bg-bg text-3xl leading-none text-ink transition-colors hover:bg-primary-container"
+                        className="absolute right-3 top-3 size-12 rounded-full text-3xl leading-none text-white transition-colors hover:bg-white/10"
                     >
                         ×
                     </button>
@@ -184,7 +186,7 @@ export function Work() {
                                 type="button"
                                 aria-label="Previous"
                                 onClick={() => step(-1)}
-                                className="absolute bottom-6 left-3 size-12 rounded-full bg-bg pb-0.5 text-3xl leading-none text-ink transition-colors hover:bg-primary-container sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+                                className="absolute left-3 top-1/2 hidden size-12 -translate-y-1/2 rounded-full bg-bg pb-0.5 text-3xl leading-none text-ink transition-colors hover:bg-primary-container sm:block"
                             >
                                 ‹
                             </button>
@@ -192,7 +194,7 @@ export function Work() {
                                 type="button"
                                 aria-label="Next"
                                 onClick={() => step(1)}
-                                className="absolute bottom-6 right-3 size-12 rounded-full bg-bg pb-0.5 text-3xl leading-none text-ink transition-colors hover:bg-primary-container sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+                                className="absolute right-3 top-1/2 hidden size-12 -translate-y-1/2 rounded-full bg-bg pb-0.5 text-3xl leading-none text-ink transition-colors hover:bg-primary-container sm:block"
                             >
                                 ›
                             </button>

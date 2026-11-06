@@ -22,7 +22,7 @@ const channels = [
     },
     {
         label: "Instagram",
-        note: "Follow on Insta",
+        note: CONTACT.instagramHandle,
         href: CONTACT.instagram,
         external: true,
         path: "M9 2 7.2 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.2L15 2zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z",
@@ -35,31 +35,37 @@ const field =
 const fieldLabel =
     "pointer-events-none absolute -top-2.5 left-3 bg-bg px-1 text-xs text-muted peer-focus:text-primary";
 
-const MESSAGE_LIMIT = 1500;
+// mailto: links are capped by many mail apps (~2000 chars once URL-encoded),
+// so keep the message short enough to survive encoding.
+const MESSAGE_LIMIT = 1000;
 
 export function Contact() {
     const [opened, setOpened] = useState(false);
+    const [message, setMessage] = useState("");
 
     function onSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
         const name = String(data.get("name") ?? "").trim();
         const email = String(data.get("email") ?? "").trim();
-        const message = String(data.get("message") ?? "").trim();
-        if (!name || !email || !message) return;
+        const text = message.trim();
+        if (!name || !email || !text) return;
 
         setOpened(true);
         window.location.href = mailtoUrl(
             `Message from ${name}`,
-            `${message}\n\n– ${name}\nReply to: ${email}`,
+            `${text}\n\n– ${name}\nReply to: ${email}`,
         );
     }
 
     return (
-        <section id="contact">
+        <section id="contact" aria-labelledby="contact-title">
             <div className="wrap grid gap-10 py-14 md:py-20 lg:grid-cols-[1fr_1.1fr] lg:gap-14 3xl:gap-24">
                 <div>
-                    <h2 className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-normal tracking-tight">
+                    <h2
+                        id="contact-title"
+                        className="mb-3 text-[clamp(1.9rem,4vw,2.8rem)] font-normal tracking-tight"
+                    >
                         Contact
                     </h2>
                     <p className="max-w-[56ch] text-muted">
@@ -122,12 +128,23 @@ export function Contact() {
                             name="message"
                             required
                             maxLength={MESSAGE_LIMIT}
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
                             className={`${field} min-h-36 resize-y`}
                         />
                         <span className={fieldLabel}>Message</span>
                     </label>
+                    <p
+                        aria-hidden="true"
+                        className="-mt-3 text-right text-xs text-muted"
+                    >
+                        {message.length}/{MESSAGE_LIMIT}
+                    </p>
                     <div className="grid gap-3">
-                        <button type="submit" className="btn w-full sm:w-auto sm:justify-self-start">
+                        <button
+                            type="submit"
+                            className="btn w-full sm:w-auto sm:justify-self-start"
+                        >
                             Send email
                         </button>
                         <p role="status" className="min-h-5 text-sm text-muted">

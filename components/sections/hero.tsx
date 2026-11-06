@@ -42,8 +42,6 @@ export function Hero() {
         return () => clearTimeout(timer);
     }, [playing, index, count]);
 
-    const go = (i: number) => setIndex((i + count) % count);
-
     return (
         <section id="home" aria-label="Introduction">
             <div className="wrap grid items-center gap-8 pb-8 pt-2 md:pb-12 md:pt-2 lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:pb-16 lg:pt-4 3xl:gap-24">
@@ -114,44 +112,25 @@ export function Hero() {
                         </span>
 
                         {count > 1 ? (
-                            <>
-                                <button
-                                    type="button"
-                                    aria-label="Previous photo"
-                                    onClick={() => go(index - 1)}
-                                    className="absolute left-3 top-1/2 size-11 -translate-y-1/2 rounded-full bg-bg pb-0.5 text-2xl leading-none text-ink transition-colors hover:bg-primary-container"
-                                >
-                                    ‹
-                                </button>
-                                <button
-                                    type="button"
-                                    aria-label="Next photo"
-                                    onClick={() => go(index + 1)}
-                                    className="absolute right-3 top-1/2 size-11 -translate-y-1/2 rounded-full bg-bg pb-0.5 text-2xl leading-none text-ink transition-colors hover:bg-primary-container"
-                                >
-                                    ›
-                                </button>
-
-                                <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-                                    <div className="pointer-events-auto flex items-center rounded-full bg-black/40 px-3.5 py-2 backdrop-blur-sm">
-                                        <div className="flex items-center gap-2">
-                                            {slides.map((photo, i) => (
-                                                <button
-                                                    key={photo.id}
-                                                    type="button"
-                                                    aria-label={`Show photo ${i + 1}`}
-                                                    aria-current={i === index}
-                                                    onClick={() => setIndex(i)}
-                                                    className={`relative h-2 rounded-full transition-all after:absolute after:-inset-2 after:content-[''] ${i === index
-                                                        ? "w-6 bg-white"
-                                                        : "w-2 bg-white/60"
-                                                        }`}
-                                                />
-                                            ))}
-                                        </div>
+                            <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
+                                <div className="pointer-events-auto flex items-center rounded-full bg-black/40 px-3.5 py-2 backdrop-blur-sm">
+                                    <div className="flex items-center gap-2">
+                                        {slides.map((photo, i) => (
+                                            <button
+                                                key={photo.id}
+                                                type="button"
+                                                aria-label={`Show photo ${i + 1}`}
+                                                aria-current={i === index}
+                                                onClick={() => setIndex(i)}
+                                                className={`relative h-2 rounded-full transition-all after:absolute after:-inset-2 after:content-[''] ${i === index
+                                                    ? "w-6 bg-white"
+                                                    : "w-2 bg-white/60"
+                                                    }`}
+                                            />
+                                        ))}
                                     </div>
                                 </div>
-                            </>
+                            </div>
                         ) : null}
                     </div>
                 ) : null}

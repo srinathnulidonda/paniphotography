@@ -21,14 +21,16 @@ export const SITE = {
 };
 
 export const CONTACT = {
-    phone: "6300871667",
+    // wa.me needs the country code (91 for India), digits only: no "+", spaces or leading 0.
+    whatsapp: "916300871667",
     email: "reddychakrapani180@gmail.com",
     instagram: "https://instagram.com/panii_.07",
+    instagramHandle: "@panii_.07",
     greeting: "Hi, I saw your portfolio.",
 };
 
 export const NAV_LINKS: NavLink[] = [
-    { label: "Work", href: "#work" },
+    { label: "Portfolio", href: "#work" },
     { label: "Edits", href: "#edits" },
     { label: "About", href: "#about" },
     { label: "Contact", href: "#contact", cta: true },

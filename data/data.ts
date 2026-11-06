@@ -1,4 +1,4 @@
-
+// data/data.ts
 import aboutPhoto from "@/assets/images/about.jpg";
 import charminarLandscape from "@/assets/images/charminar-landscape.jpg";
 import charminar from "@/assets/images/charminar.jpg";
@@ -18,19 +18,20 @@ import charminarBefore from "@/assets/images/edits/charminar-before.jpg";
 import { SITE } from "./constant";
 import type { Edit, Photo } from "./types";
 
-
+// NOTE: alt texts below are written from the titles only. Please review them
+// against the actual photos and make them more specific where you can.
 export const PHOTOS: Photo[] = [
-    { id: "charminar-landscape", category: "Travel", title: "Charminar landscape", src: charminarLandscape },
-    { id: "charminar", category: "Travel", title: "Charminar", src: charminar },
-    { id: "color-street-photography", category: "Travel", title: "City colours", src: colorStreetPhotography },
-    { id: "girl", category: "Portrait", title: "Portrait", src: girl },
-    { id: "roads", category: "Travel", title: "Open roads", src: roads },
-    { id: "street-men", category: "Portrait", title: "Candid portrait", src: streetMen },
-    { id: "street", category: "Travel", title: "Urban streets", src: street },
-    { id: "sunlight", category: "Portrait", title: "Natural light", src: sunlight },
-    { id: "cafe", category: "Travel", title: "cafe", src: cafe },
-    { id: "earrings", category: "Portrait", title: "earrings", src: earrings },
-    { id: "flowers", category: "Portrait", title: "Nature", src: flowers },
+    { id: "charminar-landscape", category: "Travel", title: "Charminar landscape", alt: "Charminar in Hyderabad in a wide landscape frame", src: charminarLandscape },
+    { id: "charminar", category: "Travel", title: "Charminar", alt: "Charminar in Hyderabad", src: charminar },
+    { id: "color-street-photography", category: "Travel", title: "City colours", alt: "Colourful street scene in the city", src: colorStreetPhotography },
+    { id: "girl", category: "Portrait", title: "Portrait", alt: "Portrait photograph", src: girl },
+    { id: "roads", category: "Travel", title: "Open roads", alt: "Open road stretching into the distance", src: roads },
+    { id: "street-men", category: "Portrait", title: "Candid portrait", alt: "Candid street portrait", src: streetMen },
+    { id: "street", category: "Travel", title: "Urban streets", alt: "Urban street scene", src: street },
+    { id: "sunlight", category: "Portrait", title: "Natural light", alt: "Portrait in soft natural light", src: sunlight },
+    { id: "cafe", category: "Travel", title: "Cafe", alt: "Cafe scene", src: cafe },
+    { id: "earrings", category: "Portrait", title: "Earrings", alt: "Close-up portrait showing earrings", src: earrings },
+    { id: "flowers", category: "Portrait", title: "Nature", alt: "Flowers in natural light", src: flowers },
 ];
 
 export const HERO_PHOTO_IDS: string[] = [
@@ -40,10 +41,8 @@ export const HERO_PHOTO_IDS: string[] = [
     "sunlight",
 ];
 
-
 export const EDITS: Edit[] = [
-    { id: "charminar", title: "charminar", category: "Travel", before: charminarBefore, after: charminarAfter },
-
+    { id: "charminar", title: "Charminar", category: "Travel", before: charminarBefore, after: charminarAfter },
 ];
 
 export const ABOUT = {

@@ -69,7 +69,7 @@ export function ThemeToggle({
                 className="flex h-9 items-center gap-2.5 rounded-xl pl-4 pr-7 text-[0.9rem] font-medium text-ink transition-colors hover:bg-surface"
             >
                 {icon}
-                {theme === "dark" ? "Light theme" : "Dark theme"}
+                {theme === "dark" ? "Light" : "Dark"}
             </button>
         );
     }

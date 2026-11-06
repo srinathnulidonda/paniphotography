@@ -5,7 +5,7 @@ import { PHOTOS } from "./data";
 import type { Category, Photo } from "./types";
 
 export function whatsappUrl(text: string): string {
-    return `https://wa.me/${CONTACT.phone}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
 export function mailtoUrl(subject: string, body: string): string {
