@@ -2,11 +2,12 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fdfcff;
+  color-scheme: light;
+  --bg: #fdfcff;
   --surface: #f0f4f9;
-  --foreground: #1f1f1f;
+  --ink: #1f1f1f;
   --muted: #444746;
-  --outline: #c4c7c5;
+  --line: #c4c7c5;
   --primary: #0b57d0;
   --on-primary: #ffffff;
   --primary-container: #d3e3fd;
@@ -15,11 +16,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --background: #131314;
-    --surface: #1e1f20;
-    --foreground: #e3e3e3;
+    color-scheme: dark;
+    --bg: #202124;
+    --surface: #2d2f31;
+    --ink: #e8eaed;
     --muted: #c4c7c5;
-    --outline: #444746;
+    --line: #4a4d51;
     --primary: #a8c7fa;
     --on-primary: #062e6f;
     --primary-container: #0842a0;
@@ -28,60 +30,139 @@
 }
 
 :root[data-theme="dark"] {
-  --background: #131314;
-  --surface: #1e1f20;
-  --foreground: #e3e3e3;
+  color-scheme: dark;
+  --bg: #202124;
+  --surface: #2d2f31;
+  --ink: #e8eaed;
   --muted: #c4c7c5;
-  --outline: #444746;
+  --line: #4a4d51;
   --primary: #a8c7fa;
   --on-primary: #062e6f;
   --primary-container: #0842a0;
   --on-primary-container: #d3e3fd;
 }
 
+@theme {
+  --breakpoint-3xl: 100rem;
+}
+
 @theme inline {
-  --color-background: var(--background);
+  --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-outline: var(--outline);
+  --color-line: var(--line);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-primary-container: var(--primary-container);
   --color-on-primary-container: var(--on-primary-container);
-
   --font-sans: var(--font-roboto), system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(5rem + env(safe-area-inset-top));
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (min-width: 100rem) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  @media (min-width: 137.5rem) {
+    html {
+      font-size: 20px;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 100rem;
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    padding-inline: 2.5rem;
+  }
+
+  @media (min-width: 100rem) {
+    padding-inline: 4rem;
+  }
 }
 
-html,
-body {
-  min-height: 100%;
+@utility btn {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: var(--primary);
+  padding-inline: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--on-primary);
+  transition: filter 0.2s;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
 }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-roboto), system-ui, sans-serif;
-  line-height: 1.5;
-}
+@utility btn-outline {
+  display: inline-flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  padding-inline: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--primary);
+  transition: background-color 0.2s;
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
+  &:hover {
+    background: var(--surface);
   }
 }
