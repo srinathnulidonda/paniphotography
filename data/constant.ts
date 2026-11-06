@@ -5,7 +5,7 @@ export const SITE = {
     name: "Charkrapani",
     title: "Pani Photography – Portrait & Travel Photographer, Hyderabad",
     description:
-        "Portrait and travel photographer based in Hyderabad. Natural, honest photos of people and places, and the edits that bring them to life.",
+        "Portrait and travel photographer. Natural, honest photos of people and places, and the edits that bring them to life.",
     url: "https://paniphotography.vercel.app",
     locale: "en_IN",
     keywords: [
@@ -14,8 +14,8 @@ export const SITE = {
         "photography portfolio",
         "photo editing",
     ],
-    status: "Portrait · Travel · Hyderabad",
-    headline: "Portrait and travel photography in Hyderabad",
+    status: "Portrait · Travel",
+    headline: "Portrait and travel photography",
     intro:
         "Natural, honest photos of people and places, and the edits that bring them to life.",
 };
