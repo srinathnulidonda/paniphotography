@@ -10,7 +10,7 @@ export default function Home() {
     <>
       <Hero />
       <Work />
-      <Edits />
+      {/* <Edits /> */}
       <About />
       <Contact />
     </>

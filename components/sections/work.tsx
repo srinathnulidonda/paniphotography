@@ -5,25 +5,20 @@ import Image from "next/image";
 import {
     useCallback,
     useEffect,
-    useMemo,
     useRef,
     useState,
     type TouchEvent,
 } from "react";
-import { CATEGORIES } from "@/data/constant";
-import type { Category } from "@/data/types";
-import { getPhotosByCategory, getRatio } from "@/data/utils";
-
-type Filter = "All" | Category;
+import { PHOTOS } from "@/data/data";
+import { getRatio } from "@/data/utils";
 
 export function Work() {
-    const [filter, setFilter] = useState<Filter>("All");
     const [open, setOpen] = useState<number | null>(null);
     const trigger = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDivElement>(null);
     const touch = useRef({ x: 0, y: 0 });
 
-    const list = useMemo(() => getPhotosByCategory(filter), [filter]);
+    const list = PHOTOS;
     const current = open === null ? null : list[open];
     const currentRatio = current ? getRatio(current.src) : 1;
     const isOpen = open !== null;
@@ -94,30 +89,6 @@ export function Work() {
                     A few favourite frames from portrait and travel shoots.
                 </p>
 
-                <div
-                    role="group"
-                    aria-label="Filter photos by category"
-                    className="mb-7 flex flex-wrap gap-2"
-                >
-                    {CATEGORIES.map((c) => (
-                        <button
-                            key={c.value}
-                            type="button"
-                            aria-pressed={filter === c.value}
-                            onClick={() => setFilter(c.value)}
-                            className={`h-10 rounded-lg border px-4 text-sm font-medium transition-colors ${filter === c.value
-                                ? "border-primary-container bg-primary-container text-on-primary-container"
-                                : "border-line text-muted hover:bg-surface"
-                                }`}
-                        >
-                            {c.label}
-                            <span className="ml-1.5 opacity-70">
-                                {getPhotosByCategory(c.value).length}
-                            </span>
-                        </button>
-                    ))}
-                </div>
-
                 <div className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-4">
                     {list.map((photo, i) => (
                         <button
@@ -142,12 +113,6 @@ export function Work() {
                                     sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
                                     className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                                 />
-                            </span>
-                            <span className="block px-1 pt-2.5">
-                                <span className="block">{photo.title}</span>
-                                <span className="block text-sm text-muted">
-                                    {photo.category}
-                                </span>
                             </span>
                         </button>
                     ))}
@@ -219,12 +184,9 @@ export function Work() {
                         </div>
                         <p
                             aria-live="polite"
-                            className="mt-3.5 text-center text-[#e3e3e3]"
+                            className="mt-3.5 text-center text-sm text-[#c4c7c5]"
                         >
-                            {current.title} – {current.category}
-                            <span className="block text-sm text-[#c4c7c5]">
-                                {(open ?? 0) + 1} / {total}
-                            </span>
+                            {(open ?? 0) + 1} / {total}
                         </p>
                     </div>
                 </div>
