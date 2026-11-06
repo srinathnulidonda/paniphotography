@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   keywords: SITE.keywords,
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png" }],
+    shortcut: "/favicon.png",
+  },
   openGraph: {
     type: "website",
     locale: SITE.locale,
