@@ -1,0 +1,23 @@
+/* src/components/ui/Toast/Toast.module.css */
+
+.snack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 20px);
+  z-index: 60;
+  max-width: 90vw;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+}
+
+.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

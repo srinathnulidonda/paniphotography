@@ -1,0 +1,64 @@
+/* src/components/ui/BackButton/BackButton.module.css */
+.back {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px 0 52px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--fg);
+  font: 600 0.9rem var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+
+.back:active {
+  transform: scale(0.97);
+}
+
+.box {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  width: 36px;
+  padding-left: 9px;
+  border-radius: 10px;
+  background: var(--fg);
+  color: var(--bg);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.box svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.label {
+  position: relative;
+  z-index: 2;
+  transition: color 0.25s ease;
+}
+
+@media (hover: hover) {
+
+  .back:hover .box,
+  .back:focus-visible .box {
+    width: calc(100% - 8px);
+  }
+
+  .back:hover .label,
+  .back:focus-visible .label {
+    color: var(--bg);
+  }
+}
