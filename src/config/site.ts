@@ -46,7 +46,7 @@ export const navLinks = [
 
 export const CONTACT = {
   email: "chakrapanireddy180@gmail.com",
-  instagram: "pani_photography",
+  instagram: "pani_photography_",
   whatsapp: "916300871667",
   city: `${LOCATION.locality}, ${LOCATION.region}`,
 };
