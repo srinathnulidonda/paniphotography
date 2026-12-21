@@ -1,0 +1,93 @@
+/* src/components/gallery/AlbumCard/AlbumCard.module.css */
+.album {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease;
+}
+
+.album:active {
+  transform: scale(0.98);
+}
+
+.cov {
+  position: relative;
+  display: block;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--tonal);
+}
+
+.img {
+  display: block;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.name {
+  display: block;
+  margin-top: 14px;
+  font: 400 clamp(1.3rem, 1.8vw, 1.8rem) / 1.1 var(--serif);
+}
+
+.count {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 0.85rem;
+}
+
+@media (hover: hover) {
+  .album:hover .img {
+    transform: scale(1.04);
+  }
+}
+
+@media (min-width: 1025px) and (hover: hover) {
+  .cov {
+    border-radius: 18px;
+  }
+
+  .name {
+    margin-top: 12px;
+    font-size: clamp(1.15rem, 1.3vw, 1.4rem);
+  }
+
+  .count {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .cov {
+    border-radius: 16px;
+  }
+
+  .name {
+    margin-top: 10px;
+    font-size: 1.2rem;
+  }
+
+  .count {
+    margin-top: 2px;
+    font-size: 0.8rem;
+  }
+
+  .featured {
+    grid-column: 1 / -1;
+  }
+
+  .featured .cov {
+    aspect-ratio: 16/10;
+  }
+
+  .featured .name {
+    font-size: 1.45rem;
+  }
+}

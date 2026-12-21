@@ -1,0 +1,120 @@
+/* src/components/ui/SendButton/SendButton.module.css */
+
+.send {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font: 600 0.95rem var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.5s ease,
+    transform 0.15s ease;
+}
+
+.send::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--bg);
+  transform: translateX(-101%);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.send:active {
+  transform: scale(0.97);
+}
+
+.send:disabled {
+  cursor: progress;
+}
+
+.label,
+.plane {
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.plane {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translateX(110%);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.busy {
+  color: var(--fg);
+}
+
+.busy::before {
+  transform: none;
+}
+
+.busy .label,
+.busy .plane {
+  opacity: 0;
+  transform: translateX(-110%);
+}
+
+.busy .status {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .send:hover:not(:disabled) {
+    color: var(--fg);
+  }
+
+  .send:hover:not(:disabled)::before {
+    transform: none;
+  }
+
+  .send:hover:not(:disabled) .plane {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

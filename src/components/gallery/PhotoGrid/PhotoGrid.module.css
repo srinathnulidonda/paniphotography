@@ -1,0 +1,29 @@
+/* src/components/gallery/PhotoGrid/PhotoGrid.module.css */
+.grid {
+  column-count: 2;
+  column-gap: var(--gap);
+}
+
+@media (min-width: 900px) {
+  .grid {
+    column-count: 3;
+  }
+}
+
+@media (min-width: 1025px) and (hover: hover) {
+  .grid {
+    column-count: 4;
+  }
+}
+
+@media (min-width: 1500px) {
+  .grid {
+    column-count: 4;
+  }
+}
+
+@media (min-width: 2100px) {
+  .grid {
+    column-count: 5;
+  }
+}

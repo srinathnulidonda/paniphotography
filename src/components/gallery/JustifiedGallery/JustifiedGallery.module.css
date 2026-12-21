@@ -1,0 +1,12 @@
+/* src/components/gallery/JustifiedGallery/JustifiedGallery.module.css */
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.row {
+  display: flex;
+  gap: var(--gap);
+}

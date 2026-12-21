@@ -1,0 +1,76 @@
+/* src/components/ui/ChipGroup/ChipGroup.module.css */
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: none;
+  font: 500 0.875rem var(--sans);
+  color: var(--fg);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.chip:hover {
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--tonal);
+  border-color: var(--line-strong);
+}
+
+.chip[aria-pressed="true"]::before {
+  content: "\2713";
+  font-size: 0.85em;
+}
+
+@media (pointer: coarse) {
+  .chip {
+    height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .group {
+    gap: 6px;
+  }
+
+  .chip {
+    height: 32px;
+    gap: 4px;
+    padding: 0 11px;
+    border-radius: 9px;
+    font-size: 0.8125rem;
+  }
+
+  .scroll {
+    flex: none;
+    flex-wrap: nowrap;
+    width: calc(100% + var(--pad-l) + var(--pad-r));
+    margin: -4px calc(var(--pad-r) * -1) -4px calc(var(--pad-l) * -1);
+    padding: 4px var(--pad-r) 4px var(--pad-l);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--pad-l) var(--pad-r);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroll .chip {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}

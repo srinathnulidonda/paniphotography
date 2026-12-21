@@ -1,0 +1,26 @@
+// src/app/manifest.ts
+import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
+
+export default function manifest(): MetadataRoute.Manifest {
+    return {
+        name: siteConfig.name,
+        short_name: "Pani",
+        description: siteConfig.description,
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        background_color: siteConfig.themeColor.light,
+        theme_color: siteConfig.themeColor.dark,
+        lang: "en-IN",
+        categories: ["photography", "portfolio"],
+        icons: [
+            {
+                src: "/branding/favicon.svg",
+                sizes: "any",
+                type: "image/svg+xml",
+                purpose: "any",
+            },
+        ],
+    };
+}
