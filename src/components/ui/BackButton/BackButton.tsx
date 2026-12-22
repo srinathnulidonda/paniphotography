@@ -1,5 +1,7 @@
 // src/components/ui/BackButton/BackButton.tsx
+"use client";
 
+import Link from "next/link";
 import type { MouseEventHandler } from "react";
 import styles from "./BackButton.module.css";
 
@@ -35,9 +37,9 @@ export default function BackButton({ label, href, onClick }: BackButtonProps) {
 
   if (href) {
     return (
-      <a className={styles.back} href={href} onClick={onClick}>
+      <Link className={styles.back} href={href} onClick={onClick} draggable={false}>
         {content}
-      </a>
+      </Link>
     );
   }
   return (

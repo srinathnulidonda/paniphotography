@@ -34,6 +34,18 @@
   transform-origin: 100% 15%;
 }
 
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(120px, 18vw, 200px);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--hero-rgb), 0.6) 0%, rgba(var(--hero-rgb), 0) 100%);
+}
+
 .txt {
   position: relative;
   width: 100%;

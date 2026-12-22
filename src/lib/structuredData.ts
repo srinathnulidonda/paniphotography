@@ -4,13 +4,16 @@ import { about } from "@/data/about";
 import { photos } from "@/data/photos";
 import { instagramHref } from "@/lib/contact";
 
+const home = `${siteConfig.url}/`;
 const abs = (path: string) => `${siteConfig.url}${path}`;
-const idOf = (hash: string) => `${siteConfig.url}/#${hash}`;
+const idOf = (hash: string) => `${home}#${hash}`;
 const ref = (hash: string) => ({ "@id": idOf(hash) });
+const mimeOf = (src: string) =>
+    src.endsWith(".png") ? "image/png" : src.endsWith(".webp") ? "image/webp" : "image/jpeg";
 
 export function buildJsonLd(): string {
-    const year = new Date().getFullYear();
-    const credit = `© ${year} ${siteConfig.name}`;
+    const now = new Date();
+    const credit = `© ${now.getFullYear()} ${siteConfig.name}`;
 
     const graph = {
         "@context": "https://schema.org",
@@ -18,7 +21,7 @@ export function buildJsonLd(): string {
             {
                 "@type": "WebSite",
                 "@id": idOf("website"),
-                url: siteConfig.url,
+                url: home,
                 name: siteConfig.name,
                 description: siteConfig.description,
                 inLanguage: "en-IN",
@@ -27,10 +30,11 @@ export function buildJsonLd(): string {
             {
                 "@type": "WebPage",
                 "@id": idOf("webpage"),
-                url: siteConfig.url,
+                url: home,
                 name: siteConfig.title,
                 description: siteConfig.description,
                 inLanguage: "en-IN",
+                dateModified: now.toISOString(),
                 isPartOf: ref("website"),
                 about: ref("business"),
                 primaryImageOfPage: ref("primaryimage"),
@@ -43,6 +47,7 @@ export function buildJsonLd(): string {
                 contentUrl: abs(siteConfig.ogImage),
                 width: siteConfig.ogImageSize.width,
                 height: siteConfig.ogImageSize.height,
+                encodingFormat: mimeOf(siteConfig.ogImage),
                 caption: `${siteConfig.name} – ${siteConfig.headline}`,
             },
             {
@@ -50,7 +55,7 @@ export function buildJsonLd(): string {
                 "@id": idOf("person"),
                 name: siteConfig.author,
                 jobTitle: "Photographer",
-                url: siteConfig.url,
+                url: home,
                 image: abs(about.image),
                 description: about.lead,
                 worksFor: ref("business"),
@@ -62,7 +67,8 @@ export function buildJsonLd(): string {
                 "@type": "ProfessionalService",
                 "@id": idOf("business"),
                 name: siteConfig.name,
-                url: siteConfig.url,
+                url: home,
+                slogan: siteConfig.tagline,
                 image: abs(siteConfig.ogImage),
                 logo: {
                     "@type": "ImageObject",
@@ -104,7 +110,7 @@ export function buildJsonLd(): string {
                 "@type": "ImageGallery",
                 "@id": idOf("gallery"),
                 name: `${siteConfig.name} portfolio`,
-                url: abs("/#portfolio"),
+                url: `${home}#portfolio`,
                 about: ref("business"),
                 creator: ref("person"),
                 image: photos.map((p, i) => ({
@@ -115,12 +121,14 @@ export function buildJsonLd(): string {
                     description: p.alt,
                     url: abs(p.image.src),
                     contentUrl: abs(p.image.src),
+                    encodingFormat: mimeOf(p.image.src),
                     width: p.image.width,
                     height: p.image.height,
                     creator: ref("person"),
                     creditText: siteConfig.name,
                     copyrightNotice: credit,
-                    acquireLicensePage: abs("/#contact"),
+                    copyrightHolder: ref("business"),
+                    acquireLicensePage: `${home}#contact`,
                 })),
             },
         ],

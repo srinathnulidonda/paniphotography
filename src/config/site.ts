@@ -6,16 +6,23 @@ export const LOCATION = {
   country: "IN",
 };
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://paniphotography.vercel.app";
+const resolveSiteUrl = (): string => {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
+  if (explicit) return explicit;
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (production) return `https://${production}`;
+  return "https://paniphotography.vercel.app";
+};
 
 export const siteConfig = {
   name: "Pani Photography",
   author: "Chakrapani",
   title: "Pani Photography | Hyderabad Portrait & Fashion Photographer",
   headline: "Portrait, fashion and architecture photographer in Hyderabad",
+  tagline: "Storytelling. Real Emotions.",
   description:
     "Pani Photography is a Hyderabad photographer for portrait, fashion and architecture. Browse the portfolio, see recent work and book a shoot.",
-  url: SITE_URL.replace(/\/$/, ""),
+  url: resolveSiteUrl().replace(/\/$/, ""),
   ogImage: "/images/og-image.jpg",
   ogImageSize: { width: 1200, height: 630 },
   keywords: [

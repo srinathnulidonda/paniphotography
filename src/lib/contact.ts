@@ -1,5 +1,4 @@
 // src/lib/contact.ts
-
 import { CONTACT } from "@/config/site";
 
 interface MessageInput {
@@ -8,6 +7,17 @@ interface MessageInput {
   need: string;
   message: string;
 }
+
+export const LIMITS = { name: 80, email: 120, message: 1500 } as const;
+
+const CONTROL_CHARS = /[^\P{Cc}\n\r\t]/gu;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export const clean = (value: string, max: number): string =>
+  value.replace(CONTROL_CHARS, "").trim().slice(0, max);
+
+export const isEmail = (value: string): boolean =>
+  value.length <= LIMITS.email && EMAIL_PATTERN.test(value);
 
 export function buildMessage({ name, email, need, message }: MessageInput): string {
   return (

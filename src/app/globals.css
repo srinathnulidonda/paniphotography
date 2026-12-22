@@ -4,12 +4,12 @@
   --hero-rgb: 0, 0, 0;
   --hero-fg: #f4f4f1;
   --hero-mute: #d0d0cc;
-  --ok: #4ade80;
+  --ok: #15803d;
   --bg: #f4f4f1;
   --fg: #121212;
   --mute: #5c5c58;
   --line: #d6d6d1;
-  --line-strong: #8a8a85;
+  --line-strong: #767671;
   --tonal: #e6e6e1;
   --card: #fafaf8;
   --logo-filter: brightness(0);
@@ -24,6 +24,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --ok: #4ade80;
     --bg: #000;
     --fg: #f4f4f1;
     --mute: #a3a39e;
@@ -41,6 +42,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --ok: #4ade80;
   --bg: #000;
   --fg: #f4f4f1;
   --mute: #a3a39e;
@@ -126,6 +128,16 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--fg);
+  caret-color: var(--fg);
+  -webkit-box-shadow: 0 0 0 100px var(--card) inset;
+  transition: background-color 9999s ease-out;
+}
+
 :focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 3px;
@@ -186,10 +198,14 @@ h2 {
   font: 400 clamp(2.4rem, 5.5vw, 6rem) / 1 var(--serif);
   margin: 0;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

@@ -5,6 +5,7 @@ import BackButton from "@/components/ui/BackButton/BackButton";
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
+  alternates: { canonical: null },
 };
 
 export default function NotFound() {

@@ -4,13 +4,14 @@ import { siteConfig } from "@/config/site";
 
 export default function manifest(): MetadataRoute.Manifest {
     return {
+        id: "/",
         name: siteConfig.name,
         short_name: "Pani",
         description: siteConfig.description,
         start_url: "/",
         scope: "/",
         display: "standalone",
-        background_color: siteConfig.themeColor.light,
+        background_color: siteConfig.themeColor.dark,
         theme_color: siteConfig.themeColor.dark,
         lang: "en-IN",
         categories: ["photography", "portfolio"],

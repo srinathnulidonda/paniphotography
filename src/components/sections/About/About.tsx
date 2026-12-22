@@ -7,7 +7,7 @@ import styles from "./About.module.css";
 
 export default function About() {
   return (
-    <section id="about">
+    <section id="about" aria-labelledby="about-title">
       <div className={`wrap ${styles.about}`}>
         <figure className={styles.portrait}>
           <SafeImage
@@ -20,7 +20,7 @@ export default function About() {
           />
         </figure>
         <div>
-          <h2>{about.heading}</h2>
+          <h2 id="about-title">{about.heading}</h2>
           <p className={styles.lead}>{about.lead}</p>
           <p>{about.body}</p>
           <div className={styles.pillars}>

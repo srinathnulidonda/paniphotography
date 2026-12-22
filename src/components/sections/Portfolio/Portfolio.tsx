@@ -1,21 +1,25 @@
 // src/components/sections/Portfolio/Portfolio.tsx
 "use client";
+
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import AlbumCard from "@/components/gallery/AlbumCard/AlbumCard";
 import JustifiedGallery from "@/components/gallery/JustifiedGallery/JustifiedGallery";
-import Lightbox from "@/components/gallery/Lightbox/Lightbox";
+import LazyLightbox from "@/components/gallery/Lightbox/LazyLightbox";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import SectionHeading from "@/components/ui/SectionHeading/SectionHeading";
 import { albums } from "@/data/albums";
 import { useLightbox } from "@/hooks/useLightbox";
 import { countText, scrollBehavior } from "@/lib/utils";
 import styles from "./Portfolio.module.css";
+
 const OPEN_MS = 720;
 const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
+
 const scrollToSection = () =>
   document
     .getElementById("portfolio")
     ?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+
 export default function Portfolio() {
   const [active, setActive] = useState<number | null>(null);
   const lightbox = useLightbox();
@@ -23,14 +27,17 @@ export default function Portfolio() {
   const viewRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const origin = useRef<{ rect: DOMRect; radius: number } | null>(null);
+  const restore = useRef<string | null>(null);
   const album = active !== null ? albums[active] : null;
   const hasFeatured = albums.length % 2 === 1;
+
   useLayoutEffect(() => {
     const from = origin.current;
     origin.current = null;
     const view = viewRef.current;
     const inner = innerRef.current;
     if (active === null || !from || !view || !inner) return;
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const fade = view.animate([{ opacity: 0 }, { opacity: 1 }], {
         duration: 250,
@@ -38,6 +45,7 @@ export default function Portfolio() {
       });
       return () => fade.cancel();
     }
+
     const v = view.getBoundingClientRect();
     const o = from.rect;
     const top = Math.max(0, o.top - v.top);
@@ -49,8 +57,10 @@ export default function Portfolio() {
     const endClip = "inset(0px 0px 0px 0px round 0px)";
     const cx = o.left + o.width / 2 - v.left;
     const cy = o.top + o.height / 2 - v.top;
+
     view.style.overflow = "clip";
     inner.style.transformOrigin = `${cx}px ${cy}px`;
+
     const a = view.animate([{ clipPath: startClip }, { clipPath: endClip }], {
       duration: OPEN_MS,
       easing: EASE_OUT,
@@ -59,17 +69,20 @@ export default function Portfolio() {
       duration: OPEN_MS,
       easing: EASE_OUT,
     });
+
     const reset = () => {
       view.style.overflow = "";
       inner.style.transformOrigin = "";
     };
     Promise.all([a.finished, b.finished]).then(reset, reset);
+
     return () => {
       a.cancel();
       b.cancel();
       reset();
     };
   }, [active]);
+
   useEffect(() => {
     const bar = barRef.current;
     if (active === null || !bar) return;
@@ -78,6 +91,16 @@ export default function Portfolio() {
     const target = onMobile ? bar : document.getElementById("portfolio");
     target?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }, [active]);
+
+  useEffect(() => {
+    if (active !== null || !restore.current) return;
+    const name = restore.current;
+    restore.current = null;
+    document
+      .querySelector<HTMLElement>(`[data-album="${CSS.escape(name)}"]`)
+      ?.focus({ preventScroll: true });
+  }, [active]);
+
   const openAlbum = (i: number, cover: HTMLElement) => {
     origin.current = {
       rect: cover.getBoundingClientRect(),
@@ -85,14 +108,18 @@ export default function Portfolio() {
     };
     setActive(i);
   };
+
   const closeAlbum = () => {
+    restore.current = album?.name ?? null;
     setActive(null);
     scrollToSection();
   };
+
   return (
-    <section id="portfolio">
+    <section id="portfolio" aria-labelledby="portfolio-title">
       <div className="wrap">
         <SectionHeading
+          id="portfolio-title"
           title="Portfolio"
           sub="Browse my work by album. Pick one to see all of its photos."
         />
@@ -129,7 +156,7 @@ export default function Portfolio() {
           </div>
         )}
       </div>
-      <Lightbox
+      <LazyLightbox
         photos={lightbox.photos}
         index={lightbox.index}
         open={lightbox.open}

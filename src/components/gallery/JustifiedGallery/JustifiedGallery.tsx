@@ -55,20 +55,27 @@ export default function JustifiedGallery({ photos, onOpen }: JustifiedGalleryPro
 
   return (
     <div className={styles.gallery} ref={boxRef}>
-      {rows.map((row, ri) => (
-        <div className={styles.row} key={ri}>
-          {row.idx.map((k) => (
-            <PhotoCard
-              key={k}
-              photo={photos[k]}
-              variant="row"
-              sizes={SIZES}
-              style={{ width: Math.floor(ratios[k] * row.h), height: row.h }}
-              onOpen={() => onOpen(k)}
-            />
-          ))}
-        </div>
-      ))}
+      {rows.map((row, ri) => {
+        const widths = row.idx.map((k) => Math.floor(ratios[k] * row.h));
+        const slack = Math.floor(
+          metrics.width - metrics.gap * (row.idx.length - 1) - widths.reduce((a, b) => a + b, 0),
+        );
+        if (slack > 0 && slack <= row.idx.length) widths[widths.length - 1] += slack;
+        return (
+          <div className={styles.row} key={ri}>
+            {row.idx.map((k, n) => (
+              <PhotoCard
+                key={k}
+                photo={photos[k]}
+                variant="row"
+                sizes={SIZES}
+                style={{ width: widths[n], height: row.h }}
+                onOpen={() => onOpen(k)}
+              />
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

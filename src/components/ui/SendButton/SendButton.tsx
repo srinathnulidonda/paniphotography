@@ -1,5 +1,4 @@
 // src/components/ui/SendButton/SendButton.tsx
-
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import styles from "./SendButton.module.css";
@@ -19,7 +18,7 @@ export default function SendButton({
     <button
       className={cn(styles.send, busy && styles.busy)}
       type="submit"
-      disabled={busy}
+      aria-disabled={busy}
       aria-busy={busy}
     >
       <span className={styles.label}>{children}</span>

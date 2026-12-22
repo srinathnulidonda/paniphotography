@@ -18,5 +18,6 @@ export const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   weight: "600",
   display: "swap",
+  preload: false,
   variable: "--font-space-grotesk",
 });

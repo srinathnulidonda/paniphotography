@@ -1,5 +1,4 @@
 // src/components/sections/Contact/Contact.tsx
-
 import { CONTACT } from "@/config/site";
 import { emailHref, instagramHref } from "@/lib/contact";
 import ContactForm from "./ContactForm";
@@ -7,11 +6,11 @@ import styles from "./Contact.module.css";
 
 export default function Contact() {
   return (
-    <section className={styles.contact} id="contact">
+    <section className={styles.contact} id="contact" aria-labelledby="contact-title">
       <div className={`wrap ${styles.grid2}`}>
         <div>
           <span className={styles.status}>Open for new shoots</span>
-          <h2>Let’s make something together</h2>
+          <h2 id="contact-title">Let’s make something together</h2>
           <p className={styles.sub}>
             Portraits, small events or a practice shoot. Tell me what you have in mind and I’ll
             reply within a day or two.
@@ -38,7 +37,9 @@ export default function Contact() {
                 <small>Email</small>
                 <b>{CONTACT.email}</b>
               </span>
-              <span className={styles.go}>↗</span>
+              <span className={styles.go} aria-hidden="true">
+                ↗
+              </span>
             </a>
             <a
               className={styles.item}
@@ -67,7 +68,10 @@ export default function Contact() {
                 <small>Instagram</small>
                 <b>@{CONTACT.instagram}</b>
               </span>
-              <span className={styles.go}>↗</span>
+              <span className={styles.go} aria-hidden="true">
+                ↗
+              </span>
+              <span className="sr-only">(opens in a new tab)</span>
             </a>
           </div>
         </div>

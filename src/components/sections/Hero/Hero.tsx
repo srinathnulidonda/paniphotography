@@ -28,7 +28,7 @@ export default function Hero() {
           alt={`Portrait of ${siteConfig.author}, photographer based in ${LOCATION.locality}`}
           fill
           preload
-          sizes="(max-width: 820px) 100vw, 62vw"
+          sizes="(max-width: 820px) 100vw, 75vw"
         />
       </div>
       <div className={styles.txt}>
@@ -40,11 +40,12 @@ export default function Hero() {
               alt={siteConfig.name}
               width={2390}
               height={1160}
+              sizes="(max-width: 520px) 300px, (max-width: 820px) 380px, (max-width: 1050px) 400px, 560px"
               preload
             />
             <span className="sr-only"> – {siteConfig.headline}</span>
           </h1>
-          <p className={styles.tagline}>Storytelling. Real Emotions.</p>
+          <p className={styles.tagline}>{siteConfig.tagline}</p>
           <div className={styles.btns}>
             <Button
               variant="solid"

@@ -143,7 +143,8 @@ export default function Navbar() {
             alt={siteConfig.name}
             width={1983}
             height={793}
-            preload
+            sizes="160px"
+            loading="eager"
           />
         </a>
         <div className={styles.right}>

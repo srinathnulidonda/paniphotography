@@ -1,5 +1,4 @@
 /* src/components/ui/SendButton/SendButton.module.css */
-
 .send {
   position: relative;
   isolation: isolate;
@@ -39,7 +38,7 @@
   transform: scale(0.97);
 }
 
-.send:disabled {
+.send[aria-disabled="true"] {
   cursor: progress;
 }
 
@@ -100,15 +99,15 @@
 }
 
 @media (hover: hover) {
-  .send:hover:not(:disabled) {
+  .send:hover:not([aria-disabled="true"]) {
     color: var(--fg);
   }
 
-  .send:hover:not(:disabled)::before {
+  .send:hover:not([aria-disabled="true"])::before {
     transform: none;
   }
 
-  .send:hover:not(:disabled) .plane {
+  .send:hover:not([aria-disabled="true"]) .plane {
     transform: translateX(4px);
   }
 }

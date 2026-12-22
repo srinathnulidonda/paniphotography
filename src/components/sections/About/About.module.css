@@ -1,5 +1,4 @@
 /* src/components/sections/About/About.module.css */
-
 .about {
   display: grid;
   grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
@@ -30,6 +29,7 @@
 
 .about .lead {
   font: 500 clamp(1.2rem, 1.7vw, 1.7rem) / 1.45 var(--sans);
+  color: var(--fg);
   margin: 0 0 1rem;
   max-width: 30em;
 }
@@ -40,7 +40,7 @@
   color: var(--mute);
 }
 
-.about .lead + p {
+.about .lead+p {
   margin-bottom: 0;
 }
 

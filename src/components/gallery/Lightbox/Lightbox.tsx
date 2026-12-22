@@ -1,5 +1,6 @@
 // src/components/gallery/Lightbox/Lightbox.tsx
 "use client";
+
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
 import Close from "@/components/ui/Close/Close";
@@ -7,20 +8,24 @@ import Loader from "@/components/ui/Loader/Loader";
 import { aspectOf, FALLBACK_SRC } from "@/lib/utils";
 import type { Photo } from "@/types/gallery";
 import styles from "./Lightbox.module.css";
+
 type Pt = [number, number];
 type Source = HTMLImageElement | HTMLCanvasElement;
+
 interface Slot {
   asp: number;
   img: Source | null;
   p: Promise<void> | null;
   tex: WebGLTexture | null;
 }
+
 interface LightboxProps {
   photos: Photo[];
   index: number;
   open: boolean;
   onClose: () => void;
 }
+
 const SWAP_MS = 1100;
 const MAX_W = 1600;
 const OPEN_MS = 720;
@@ -32,6 +37,7 @@ const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
 const FULL_CLIP = "inset(0px 0px 0px 0px round 6px)";
 const CENTER: Pt = [0.5, 0.5];
 const UNIFORMS = ["uA", "uB", "uP", "uO", "uR", "uAsp", "uAA", "uAB", "uFade"] as const;
+
 const VERT = `
 attribute vec2 p;
 varying vec2 v;
@@ -39,6 +45,7 @@ void main(){
   v = vec2(p.x * .5 + .5, .5 - p.y * .5);
   gl_Position = vec4(p, 0., 1.);
 }`;
+
 const FRAG = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -95,10 +102,12 @@ void main(){
   col += spec * vec3(1., .98, .95) * .55;
   gl_FragColor = vec4(col, 1.);
 }`;
+
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const clampAsp = (a: number) => clamp(a, MIN_ASP, MAX_ASP);
+
 function fullSrc(photo: Photo): string {
   const { image } = photo;
   const target = clamp(
@@ -111,10 +120,12 @@ function fullSrc(photo: Photo): string {
   const { props } = getImageProps({ src: image, alt: "", width, height });
   return props.srcSet?.split(",")[0]?.trim().split(" ")[0] || image.src;
 }
+
 export default function Lightbox({ photos, index, open, onClose }: LightboxProps) {
   if (!open || photos.length === 0) return null;
   return <Viewer photos={photos} index={index} onClose={onClose} />;
 }
+
 function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
   const initial = useRef({ photos, index });
   const onCloseRef = useRef(onClose);
@@ -125,9 +136,11 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [current, setCurrent] = useState(index);
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     onCloseRef.current = onClose;
   });
+
   useEffect(() => {
     const dialog = dialogRef.current;
     const frame = frameRef.current;
@@ -135,12 +148,14 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
     const inner = innerRef.current;
     const canvas = canvasRef.current;
     if (!dialog || !frame || !stage || !inner || !canvas) return;
+
     const { photos: list, index: start } = initial.current;
     const total = list.length;
     const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduced = () => reduceMQ.matches;
     const slots: Slot[] = list.map((p) => ({ asp: aspectOf(p), img: null, p: null, tex: null }));
     const loc: Record<string, WebGLUniformLocation | null> = {};
+
     let cur = start;
     let tgt = start;
     let busy = false;
@@ -158,15 +173,19 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
     let SH = 0;
     let anims: Animation[] = [];
     let fallbackP: Promise<Source> | null = null;
+
     const ready = () => (prog && !ctxLost ? gl : null);
+
     const tileOf = (i: number): HTMLElement | null => {
       const root = dialog.closest("section");
       const tiles = root ? root.querySelectorAll<HTMLElement>("[data-tile]") : [];
       return tiles[i] ?? null;
     };
+
     const opener =
       tileOf(start) ??
       (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+
     const setup = (): boolean => {
       const opts: WebGLContextAttributes = {
         alpha: false,
@@ -214,6 +233,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       });
       return true;
     };
+
     const makeTex = (g: WebGLRenderingContext, img: Source): WebGLTexture | null => {
       const t = g.createTexture();
       g.bindTexture(g.TEXTURE_2D, t);
@@ -230,6 +250,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       }
       return t;
     };
+
     const upload = (i: number): boolean => {
       const s = slots[i];
       if (s.tex) return true;
@@ -238,7 +259,9 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       s.tex = makeTex(g, s.img);
       return !!s.tex;
     };
+
     const texOf = (i: number) => (slots[i].tex || upload(i) ? slots[i].tex : null);
+
     const prune = (keep: number[]) => {
       const g = ready();
       slots.forEach((s, i) => {
@@ -248,7 +271,9 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         }
       });
     };
+
     const keepSet = () => [cur, (cur + 1) % total, (cur + total - 1) % total];
+
     const measure = (): boolean => {
       const W = frame.clientWidth;
       const H = frame.clientHeight;
@@ -267,6 +292,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       ready()?.viewport(0, 0, bw, bh);
       return true;
     };
+
     const layout = (asp: number) => {
       if (!FW || !FH) return;
       const a = clampAsp(asp);
@@ -275,6 +301,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       stage.style.width = `${SW}px`;
       stage.style.height = `${SH}px`;
     };
+
     const draw = (a: number, b: number, p: number, o: Pt) => {
       const g = ready();
       if (!g || !slots[a].img || !slots[b].img || !FW || !FH || !SW || !SH) return;
@@ -301,9 +328,11 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       g.uniform1f(loc.uFade, reduced() ? 1 : 0);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     };
+
     const redraw = () => {
       if (slots[cur].img) draw(cur, cur, 0, CENTER);
     };
+
     const loadImage = (src: string) =>
       new Promise<HTMLImageElement | null>((resolve) => {
         const im = new Image();
@@ -323,6 +352,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         };
         im.src = src;
       });
+
     const solid = (): HTMLCanvasElement => {
       const c = document.createElement("canvas");
       c.width = 3;
@@ -334,10 +364,12 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       }
       return c;
     };
+
     const getFallback = (): Promise<Source> => {
       fallbackP = fallbackP ?? loadImage(FALLBACK_SRC).then((im) => im || solid());
       return fallbackP;
     };
+
     const loadFull = (i: number): Promise<void> => {
       const s = slots[i];
       if (s.p) return s.p;
@@ -366,10 +398,12 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       })();
       return s.p;
     };
+
     const preload = () => {
       void loadFull((cur + 1) % total);
       void loadFull((cur + total - 1) % total);
     };
+
     const tween = (ms: number, fn: (t: number) => void, stop: () => boolean) =>
       new Promise<void>((resolve) => {
         const t0 = performance.now();
@@ -382,12 +416,14 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         };
         requestAnimationFrame(f);
       });
+
     const showFallback = (i: number) => {
       const im = slots[i].img;
       const url = im instanceof HTMLImageElement ? im.src : (im?.toDataURL() ?? "");
       inner.style.backgroundImage = `url("${url}")`;
       stage.classList.remove(styles.live);
     };
+
     function goTo(to: number, o: Pt) {
       if (!alive || closing || (to === cur && !busy)) return;
       if (busy) {
@@ -399,9 +435,11 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       }
       void run(to, o);
     }
+
     function step(dir: number) {
       goTo((tgt + dir + total) % total, [dir > 0 ? 0.92 : 0.08, 0.5]);
     }
+
     async function run(to: number, o: Pt) {
       busy = true;
       tgt = to;
@@ -450,12 +488,14 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         queued = null;
       }
     }
+
     const tileClip = (tile: HTMLElement) => {
       const r = stage.getBoundingClientRect();
       const t = tile.getBoundingClientRect();
       const rad = parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
       return `inset(${t.top - r.top}px ${r.right - t.right}px ${r.bottom - t.bottom}px ${t.left - r.left}px round ${rad}px)`;
     };
+
     const animateIn = (tile: HTMLElement | null) => {
       if (reduced() || !tile) {
         stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: "ease" });
@@ -470,6 +510,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         easing: EASE_OUT,
       });
     };
+
     const finishClose = () => {
       if (finished || !alive) return;
       finished = true;
@@ -479,6 +520,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       (tileOf(cur) ?? opener)?.focus({ preventScroll: true });
       onCloseRef.current();
     };
+
     const close = async () => {
       if (!alive || closing) return;
       closing = true;
@@ -528,21 +570,26 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       } catch { }
       finishClose();
     };
+
     const lockScroll = () => {
       const sw = window.innerWidth - document.documentElement.clientWidth;
       document.documentElement.style.overflow = "hidden";
       if (sw > 0) document.body.style.paddingRight = `${sw}px`;
     };
+
     const unlockScroll = () => {
       document.documentElement.style.overflow = "";
       document.body.style.paddingRight = "";
     };
+
     const isUI = (el: EventTarget | null) => el instanceof Element && !!el.closest("[data-ui]");
+
     const onLost = (e: Event) => {
       e.preventDefault();
       ctxLost = true;
       stage.classList.remove(styles.live);
     };
+
     const onRestored = () => {
       ctxLost = false;
       if (setup() && alive) {
@@ -554,9 +601,11 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         }
       }
     };
+
     const onDialogDown = (e: PointerEvent) => {
       bgDown = !isUI(e.target);
     };
+
     const onDialogClick = (e: MouseEvent) => {
       const t = e.target;
       if (!(t instanceof Element)) return;
@@ -572,22 +621,27 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       if (bgDown && !isUI(t)) void close();
       bgDown = false;
     };
+
     const onCancel = (e: Event) => {
       e.preventDefault();
       void close();
     };
+
     let px = 0;
     let py = 0;
     let pid: number | null = null;
+
     const onStageDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
       px = e.clientX;
       py = e.clientY;
       pid = e.pointerId;
     };
+
     const onStageCancel = () => {
       pid = null;
     };
+
     const onStageUp = (e: PointerEvent) => {
       if (pid !== e.pointerId) return;
       pid = null;
@@ -603,6 +657,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         ]);
       }
     };
+
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "ArrowRight") {
@@ -613,6 +668,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         step(-1);
       }
     };
+
     canvas.addEventListener("webglcontextlost", onLost);
     canvas.addEventListener("webglcontextrestored", onRestored);
     dialog.addEventListener("pointerdown", onDialogDown);
@@ -622,6 +678,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
     stage.addEventListener("pointercancel", onStageCancel);
     stage.addEventListener("pointerup", onStageUp);
     document.addEventListener("keydown", onKey);
+
     const ro = new ResizeObserver(() => {
       if (!alive || closing) return;
       if (!measure()) return;
@@ -630,17 +687,21 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       if (stage.classList.contains(styles.live)) redraw();
     });
     ro.observe(frame);
+
     setup();
     lockScroll();
+
     const startTile = tileOf(start);
     const thumb = startTile?.querySelector("img")?.currentSrc || list[start].image.blurDataURL;
     if (thumb) inner.style.backgroundImage = `url("${thumb}")`;
+
     dialog.showModal();
     measure();
     layout(slots[start].asp);
     void dialog.offsetWidth;
     dialog.classList.add(styles.show);
     animateIn(startTile);
+
     void loadFull(start).then(() => {
       setLoading(false);
       if (!alive || closing) return;
@@ -653,6 +714,7 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       }
       preload();
     });
+
     return () => {
       alive = false;
       ro.disconnect();
@@ -667,11 +729,18 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
       document.removeEventListener("keydown", onKey);
       anims.forEach((x) => x.cancel());
       prune([]);
+      const released = gl;
+      window.setTimeout(() => {
+        if (!canvas.isConnected) released?.getExtension("WEBGL_lose_context")?.loseContext();
+      }, 0);
       if (dialog.open) dialog.close();
       unlockScroll();
     };
   }, []);
+
   const photo = photos[current];
+  const single = photos.length < 2;
+
   return (
     <dialog ref={dialogRef} className={styles.lb} aria-label="Photo viewer">
       <div className={styles.bg} />
@@ -693,8 +762,21 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         aria-label="Previous photo"
         data-ui
         data-dir="-1"
+        hidden={single}
       >
-        ‹
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
       </button>
       <button
         className={`${styles.btn} ${styles.next}`}
@@ -702,8 +784,21 @@ function Viewer({ photos, index, onClose }: Omit<LightboxProps, "open">) {
         aria-label="Next photo"
         data-ui
         data-dir="1"
+        hidden={single}
       >
-        ›
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
       </button>
       <div className={styles.bar} data-ui>
         <p key={current} className={styles.title} aria-hidden="true">

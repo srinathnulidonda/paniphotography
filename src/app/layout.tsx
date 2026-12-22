@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   creator: siteConfig.author,
   publisher: siteConfig.name,
   category: "photography",
-  alternates: { canonical: "/", languages: { "en-IN": "/" } },
+  alternates: { canonical: "/", languages: { "en-IN": "/", "x-default": "/" } },
   icons: {
     icon: [
       { url: "/branding/favicon.ico", sizes: "32x32" },
@@ -54,6 +54,7 @@ export const metadata: Metadata = {
         url: siteConfig.ogImage,
         width: siteConfig.ogImageSize.width,
         height: siteConfig.ogImageSize.height,
+        type: "image/jpeg",
         alt: `${siteConfig.name} – ${siteConfig.headline}`,
       },
     ],
@@ -82,7 +83,6 @@ export const viewport: Viewport = {
 };
 
 const themeScript = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
-
 const jsonLd = buildJsonLd();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
