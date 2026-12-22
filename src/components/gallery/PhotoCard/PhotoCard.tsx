@@ -22,12 +22,14 @@ export default function PhotoCard({
 }: PhotoCardProps) {
   const cardStyle: CSSProperties =
     variant === "masonry" ? { aspectRatio: layoutAspectOf(photo), ...style } : { ...style };
+
   return (
     <button
       type="button"
       className={cn(styles.tile, variant === "row" && styles.row)}
       style={cardStyle}
       aria-label={`Open ${photo.title}`}
+      data-tile
       onClick={onOpen}
     >
       <Image

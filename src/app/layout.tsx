@@ -18,8 +18,11 @@ export const metadata: Metadata = {
   category: "photography",
   alternates: { canonical: "/", languages: { "en-IN": "/" } },
   icons: {
-    icon: [{ url: "/branding/favicon.svg", type: "image/svg+xml" }],
-    shortcut: [{ url: "/branding/favicon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/branding/favicon.ico", sizes: "32x32" },
+      { url: "/branding/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/branding/apple-touch-icon.png", sizes: "512x512" }],
   },
   robots: {
     index: true,

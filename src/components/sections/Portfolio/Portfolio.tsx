@@ -1,7 +1,6 @@
 // src/components/sections/Portfolio/Portfolio.tsx
 "use client";
-
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import AlbumCard from "@/components/gallery/AlbumCard/AlbumCard";
 import JustifiedGallery from "@/components/gallery/JustifiedGallery/JustifiedGallery";
 import Lightbox from "@/components/gallery/Lightbox/Lightbox";
@@ -11,19 +10,66 @@ import { albums } from "@/data/albums";
 import { useLightbox } from "@/hooks/useLightbox";
 import { countText, scrollBehavior } from "@/lib/utils";
 import styles from "./Portfolio.module.css";
-
+const OPEN_MS = 720;
+const EASE_OUT = "cubic-bezier(.22,1,.36,1)";
 const scrollToSection = () =>
   document
     .getElementById("portfolio")
     ?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
-
 export default function Portfolio() {
   const [active, setActive] = useState<number | null>(null);
   const lightbox = useLightbox();
   const barRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const origin = useRef<{ rect: DOMRect; radius: number } | null>(null);
   const album = active !== null ? albums[active] : null;
   const hasFeatured = albums.length % 2 === 1;
-
+  useLayoutEffect(() => {
+    const from = origin.current;
+    origin.current = null;
+    const view = viewRef.current;
+    const inner = innerRef.current;
+    if (active === null || !from || !view || !inner) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const fade = view.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 250,
+        easing: "ease",
+      });
+      return () => fade.cancel();
+    }
+    const v = view.getBoundingClientRect();
+    const o = from.rect;
+    const top = Math.max(0, o.top - v.top);
+    const left = Math.max(0, o.left - v.left);
+    const right = Math.max(0, v.right - o.right);
+    const bottomEdge = Math.max(0, o.bottom - v.top);
+    const r = from.radius;
+    const startClip = `inset(${top}px ${right}px calc(100% - ${bottomEdge}px) ${left}px round ${r}px)`;
+    const endClip = "inset(0px 0px 0px 0px round 0px)";
+    const cx = o.left + o.width / 2 - v.left;
+    const cy = o.top + o.height / 2 - v.top;
+    view.style.overflow = "clip";
+    inner.style.transformOrigin = `${cx}px ${cy}px`;
+    const a = view.animate([{ clipPath: startClip }, { clipPath: endClip }], {
+      duration: OPEN_MS,
+      easing: EASE_OUT,
+    });
+    const b = inner.animate([{ transform: "scale(1.18)" }, { transform: "scale(1)" }], {
+      duration: OPEN_MS,
+      easing: EASE_OUT,
+    });
+    const reset = () => {
+      view.style.overflow = "";
+      inner.style.transformOrigin = "";
+    };
+    Promise.all([a.finished, b.finished]).then(reset, reset);
+    return () => {
+      a.cancel();
+      b.cancel();
+      reset();
+    };
+  }, [active]);
   useEffect(() => {
     const bar = barRef.current;
     if (active === null || !bar) return;
@@ -32,12 +78,17 @@ export default function Portfolio() {
     const target = onMobile ? bar : document.getElementById("portfolio");
     target?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   }, [active]);
-
+  const openAlbum = (i: number, cover: HTMLElement) => {
+    origin.current = {
+      rect: cover.getBoundingClientRect(),
+      radius: parseFloat(getComputedStyle(cover).borderTopLeftRadius) || 0,
+    };
+    setActive(i);
+  };
   const closeAlbum = () => {
     setActive(null);
     scrollToSection();
   };
-
   return (
     <section id="portfolio">
       <div className="wrap">
@@ -46,21 +97,23 @@ export default function Portfolio() {
           sub="Browse my work by album. Pick one to see all of its photos."
         />
         {album ? (
-          <div>
-            <div className={styles.albumbar} ref={barRef}>
-              <BackButton label="All albums" onClick={closeAlbum} />
-              <div className={styles.albumTitle}>
-                <b className={styles.albumName}>{album.name}</b>
-                <span className={styles.albumCount}>{countText(album.photos.length)}</span>
+          <div ref={viewRef}>
+            <div ref={innerRef}>
+              <div className={styles.albumbar} ref={barRef}>
+                <BackButton label="All albums" onClick={closeAlbum} />
+                <div className={styles.albumTitle}>
+                  <b className={styles.albumName}>{album.name}</b>
+                  <span className={styles.albumCount}>{countText(album.photos.length)}</span>
+                </div>
               </div>
-            </div>
-            <JustifiedGallery
-              key={album.name}
-              photos={album.photos}
-              onOpen={(k) => lightbox.openAt(album.photos, k)}
-            />
-            <div className={styles.backBottom}>
-              <BackButton label="All albums" onClick={closeAlbum} />
+              <JustifiedGallery
+                key={album.name}
+                photos={album.photos}
+                onOpen={(k) => lightbox.openAt(album.photos, k)}
+              />
+              <div className={styles.backBottom}>
+                <BackButton label="All albums" onClick={closeAlbum} />
+              </div>
             </div>
           </div>
         ) : (
@@ -70,7 +123,7 @@ export default function Portfolio() {
                 key={a.name}
                 album={a}
                 featured={hasFeatured && i === 0}
-                onOpen={() => setActive(i)}
+                onOpen={(cover) => openAlbum(i, cover)}
               />
             ))}
           </div>
@@ -81,7 +134,6 @@ export default function Portfolio() {
         index={lightbox.index}
         open={lightbox.open}
         onClose={lightbox.close}
-        onStep={lightbox.step}
       />
     </section>
   );

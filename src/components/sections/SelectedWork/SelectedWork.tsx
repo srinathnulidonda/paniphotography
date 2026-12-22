@@ -19,6 +19,7 @@ const categories = [
 export default function SelectedWork() {
   const [current, setCurrent] = useState("All");
   const lightbox = useLightbox();
+
   const list = useMemo(
     () => highlights.filter((p) => current === "All" || p.album === current),
     [current],
@@ -46,7 +47,6 @@ export default function SelectedWork() {
         index={lightbox.index}
         open={lightbox.open}
         onClose={lightbox.close}
-        onStep={lightbox.step}
       />
     </section>
   );

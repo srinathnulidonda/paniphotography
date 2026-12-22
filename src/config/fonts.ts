@@ -1,5 +1,5 @@
 // src/config/fonts.ts
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Instrument_Serif, Manrope, Space_Grotesk } from "next/font/google";
 
 export const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -12,4 +12,11 @@ export const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-manrope",
+});
+
+export const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: "600",
+  display: "swap",
+  variable: "--font-space-grotesk",
 });

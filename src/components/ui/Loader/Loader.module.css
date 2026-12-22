@@ -1,0 +1,201 @@
+/* src/components/ui/Loader/Loader.module.css */
+.ld {
+    --spin: 34px;
+    --logo: calc(var(--spin) * 0.5);
+    --lbl-font: var(--font-space-grotesk), system-ui, -apple-system, "Segoe UI", sans-serif;
+    --lbl-size: 0.7rem;
+    --lbl-weight: 600;
+    --lbl-track: 0.14em;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --smooth: cubic-bezier(0.45, 0.05, 0.35, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    color: var(--hero-fg);
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 0;
+    visibility: hidden;
+    scale: 0.9;
+    translate: 0 6px;
+    transition:
+        opacity 0.25s ease,
+        scale 0.25s ease,
+        translate 0.25s ease,
+        visibility 0s linear 0.25s;
+}
+
+.ld.show {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+    translate: 0 0;
+    transition:
+        opacity 0.4s var(--ease-out),
+        scale 0.7s var(--spring),
+        translate 0.7s var(--spring),
+        visibility 0s;
+}
+
+.mark {
+    display: grid;
+    place-items: center;
+    width: var(--spin);
+    height: var(--spin);
+}
+
+.mark>* {
+    grid-area: 1 / 1;
+}
+
+.ring {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    shape-rendering: geometricPrecision;
+    will-change: transform;
+    animation: turn 2s linear infinite;
+}
+
+.ring circle {
+    stroke-dasharray: 3 97;
+    animation: arc 1.5s var(--smooth) infinite;
+}
+
+@keyframes turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes arc {
+    0% {
+        stroke-dasharray: 3 97;
+        stroke-dashoffset: 0;
+    }
+
+    50% {
+        stroke-dasharray: 70 30;
+        stroke-dashoffset: -22;
+    }
+
+    100% {
+        stroke-dasharray: 3 97;
+        stroke-dashoffset: -100;
+    }
+}
+
+@keyframes fade {
+
+    0%,
+    100% {
+        opacity: 0.35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+.logo {
+    display: block;
+    width: var(--logo);
+    height: var(--logo);
+    object-fit: contain;
+    -webkit-user-drag: none;
+}
+
+.lbl {
+    display: flex;
+    padding-left: var(--lbl-track);
+    font: var(--lbl-weight) var(--lbl-size) / 1 var(--lbl-font);
+    letter-spacing: var(--lbl-track);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ch {
+    display: inline-block;
+    opacity: 0;
+    translate: 0 9px;
+    transition:
+        opacity 0.2s ease,
+        translate 0.2s ease;
+}
+
+.ld.show .ch {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        opacity 0.5s var(--ease-out) calc(0.2s + var(--i) * 40ms),
+        translate 0.6s var(--ease-out) calc(0.2s + var(--i) * 40ms);
+}
+
+.ch span {
+    display: inline-block;
+    animation: wave 1.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -120ms);
+}
+
+@keyframes wave {
+
+    0%,
+    100% {
+        opacity: 0.4;
+        translate: 0 0;
+    }
+
+    40% {
+        opacity: 1;
+        translate: 0 -2px;
+    }
+}
+
+.ld:not(.show) * {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ld,
+    .ld.show {
+        scale: 1;
+        translate: none;
+        transition:
+            opacity 0.2s linear,
+            visibility 0s;
+    }
+
+    .ch,
+    .ld.show .ch {
+        translate: none;
+        transition: opacity 0.2s linear;
+    }
+
+    .ring {
+        animation: none;
+    }
+
+    .ring circle {
+        stroke-dasharray: 70 30;
+        stroke-dashoffset: 0;
+        animation: fade 1.6s ease-in-out infinite;
+    }
+
+    .ch span {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .ld {
+        color: CanvasText;
+    }
+}
