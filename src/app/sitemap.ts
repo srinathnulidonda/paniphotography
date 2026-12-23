@@ -21,5 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
       images,
     },
+    {
+      url: `${siteConfig.url}/license`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "yearly",
+      priority: 0.2,
+    },
   ];
 }
