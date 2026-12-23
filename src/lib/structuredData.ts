@@ -3,6 +3,7 @@ import { CONTACT, LOCATION, SERVICES, siteConfig } from "@/config/site";
 import { about } from "@/data/about";
 import { photos } from "@/data/photos";
 import { instagramHref } from "@/lib/contact";
+export const LAST_UPDATED = "2026-12-23";
 
 const home = `${siteConfig.url}/`;
 const abs = (path: string) => `${siteConfig.url}${path}`;
@@ -11,9 +12,18 @@ const ref = (hash: string) => ({ "@id": idOf(hash) });
 const mimeOf = (src: string) =>
     src.endsWith(".png") ? "image/png" : src.endsWith(".webp") ? "image/webp" : "image/jpeg";
 
+const alternateNames = ["PaniPhotography", new URL(home).hostname];
+const telephone = `+${CONTACT.whatsapp}`;
+
+const city = {
+    "@type": "City",
+    name: LOCATION.locality,
+    containedInPlace: { "@type": "State", name: LOCATION.region },
+};
+
 export function buildJsonLd(): string {
-    const now = new Date();
-    const credit = `© ${now.getFullYear()} ${siteConfig.name}`;
+    const year = new Date(LAST_UPDATED).getFullYear();
+    const credit = `© ${year} ${siteConfig.name}`;
 
     const graph = {
         "@context": "https://schema.org",
@@ -23,6 +33,7 @@ export function buildJsonLd(): string {
                 "@id": idOf("website"),
                 url: home,
                 name: siteConfig.name,
+                alternateName: alternateNames,
                 description: siteConfig.description,
                 inLanguage: "en-IN",
                 publisher: ref("business"),
@@ -34,7 +45,7 @@ export function buildJsonLd(): string {
                 name: siteConfig.title,
                 description: siteConfig.description,
                 inLanguage: "en-IN",
-                dateModified: now.toISOString(),
+                dateModified: LAST_UPDATED,
                 isPartOf: ref("website"),
                 about: ref("business"),
                 primaryImageOfPage: ref("primaryimage"),
@@ -57,9 +68,9 @@ export function buildJsonLd(): string {
                 jobTitle: "Photographer",
                 url: home,
                 image: abs(about.image),
-                description: about.lead,
+                description: about.body,
                 worksFor: ref("business"),
-                homeLocation: { "@type": "City", name: LOCATION.locality },
+                homeLocation: city,
                 knowsAbout: SERVICES,
                 sameAs: [instagramHref()],
             },
@@ -67,9 +78,10 @@ export function buildJsonLd(): string {
                 "@type": "ProfessionalService",
                 "@id": idOf("business"),
                 name: siteConfig.name,
+                alternateName: alternateNames,
                 url: home,
                 slogan: siteConfig.tagline,
-                image: abs(siteConfig.ogImage),
+                image: [abs(siteConfig.ogImage), abs(about.image)],
                 logo: {
                     "@type": "ImageObject",
                     url: abs("/branding/logo.png"),
@@ -77,18 +89,21 @@ export function buildJsonLd(): string {
                 },
                 description: siteConfig.description,
                 email: CONTACT.email,
+                telephone,
                 founder: ref("person"),
+                knowsAbout: SERVICES,
                 address: {
                     "@type": "PostalAddress",
                     addressLocality: LOCATION.locality,
                     addressRegion: LOCATION.region,
                     addressCountry: LOCATION.country,
                 },
-                areaServed: { "@type": "City", name: LOCATION.locality },
+                areaServed: city,
                 contactPoint: {
                     "@type": "ContactPoint",
                     contactType: "bookings",
                     email: CONTACT.email,
+                    telephone,
                     availableLanguage: "English",
                 },
                 hasOfferCatalog: {
@@ -98,8 +113,10 @@ export function buildJsonLd(): string {
                         "@type": "Offer",
                         itemOffered: {
                             "@type": "Service",
-                            name: service,
-                            areaServed: { "@type": "City", name: LOCATION.locality },
+                            name: `${service} in ${LOCATION.locality}`,
+                            serviceType: service,
+                            description: about.pillars.find((p) => service.startsWith(p.title))?.text,
+                            areaServed: city,
                             provider: ref("business"),
                         },
                     })),
@@ -124,6 +141,7 @@ export function buildJsonLd(): string {
                     encodingFormat: mimeOf(p.image.src),
                     width: p.image.width,
                     height: p.image.height,
+                    contentLocation: city,
                     creator: ref("person"),
                     creditText: siteConfig.name,
                     copyrightNotice: credit,
