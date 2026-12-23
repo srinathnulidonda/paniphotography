@@ -28,7 +28,7 @@ export default function Hero() {
           alt={`Portrait of ${siteConfig.author}, photographer based in ${LOCATION.locality}`}
           fill
           preload
-          sizes="(max-width: 820px) 100vw, 75vw"
+          sizes="(max-width: 820px) 100vw, 62vw"
         />
       </div>
       <div className={styles.txt}>
@@ -48,7 +48,8 @@ export default function Hero() {
           <p className={styles.tagline}>{siteConfig.tagline}</p>
           <div className={styles.btns}>
             <Button
-              variant="solid"
+              variant="primary"
+              onDark
               size="hero"
               href="#work"
               rollText="Take a look"
@@ -56,7 +57,7 @@ export default function Hero() {
             >
               View my work
             </Button>
-            <Button variant="line" size="hero" href="#contact">
+            <Button variant="secondary" onDark size="hero" href="#contact">
               Get in touch
             </Button>
           </div>

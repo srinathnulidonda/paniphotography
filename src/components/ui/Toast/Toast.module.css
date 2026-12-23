@@ -1,23 +1,51 @@
 /* src/components/ui/Toast/Toast.module.css */
-
 .snack {
   position: fixed;
   left: 50%;
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 20px);
   z-index: 60;
-  max-width: 90vw;
-  background: var(--fg);
-  color: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(90vw, 520px);
   padding: 14px 22px;
   border-radius: 14px;
+  background: var(--fg);
+  color: var(--bg);
   font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s, transform 0.25s;
+  transform: translate(-50%, 20px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.35s var(--ease);
 }
 
 .show {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+.success::before,
+.error::before {
+  flex: none;
+  font-weight: 700;
+}
+
+.success::before {
+  content: "\2713";
+  content: "\2713" / "";
+  color: var(--ok-inv);
+}
+
+.error {
+  background: var(--err);
+  color: var(--on-err);
+}
+
+.error::before {
+  content: "!";
+  content: "!" / "";
 }

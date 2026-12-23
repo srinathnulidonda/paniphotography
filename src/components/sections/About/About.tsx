@@ -1,4 +1,5 @@
 // src/components/sections/About/About.tsx
+import type { CSSProperties } from "react";
 import Button from "@/components/ui/Button/Button";
 import SafeImage from "@/components/ui/SafeImage/SafeImage";
 import { LOCATION, siteConfig } from "@/config/site";
@@ -20,22 +21,31 @@ export default function About() {
           />
         </figure>
         <div>
-          <h2 id="about-title">{about.heading}</h2>
-          <p className={styles.lead}>{about.lead}</p>
-          <p>{about.body}</p>
+          <h2 id="about-title" data-reveal>
+            {about.heading}
+          </h2>
+          <p className={styles.lead} data-reveal>
+            {about.lead}
+          </p>
+          <p data-reveal>{about.body}</p>
           <div className={styles.pillars}>
-            {about.pillars.map((p) => (
-              <div className={styles.pillar} key={p.title}>
+            {about.pillars.map((p, i) => (
+              <div
+                className={styles.pillar}
+                key={p.title}
+                data-reveal
+                style={{ "--r": i } as CSSProperties}
+              >
                 <b>{p.title}</b>
                 <span>{p.text}</span>
               </div>
             ))}
           </div>
-          <div className={styles.actions}>
-            <Button variant="fill" href="#contact">
+          <div className={styles.actions} data-reveal>
+            <Button variant="primary" href="#contact">
               Work with me
             </Button>
-            <Button variant="out" href="#work">
+            <Button variant="secondary" href="#work">
               See my work
             </Button>
           </div>

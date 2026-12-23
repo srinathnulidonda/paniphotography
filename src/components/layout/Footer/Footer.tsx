@@ -1,4 +1,5 @@
 // src/components/layout/Footer/Footer.tsx
+import Link from "next/link";
 import { CONTACT, siteConfig } from "@/config/site";
 import { emailHref, instagramHref } from "@/lib/contact";
 import styles from "./Footer.module.css";
@@ -12,7 +13,10 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={`wrap ${styles.inner}`}>
         <p className={styles.copy}>
-          © {YEAR} {siteConfig.name} · {CONTACT.city}
+          © {YEAR} {siteConfig.name} · {CONTACT.city} ·{" "}
+          <Link className={styles.legal} href="/license">
+            Image license
+          </Link>
         </p>
         <div className={styles.actions}>
           <ul className={`${styles.links} ${styles.owner}`} aria-label={`Contact ${siteConfig.name}`}>

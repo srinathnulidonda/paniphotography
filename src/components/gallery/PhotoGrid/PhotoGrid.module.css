@@ -27,3 +27,10 @@
     column-count: 5;
   }
 }
+
+.empty {
+  margin: 0;
+  padding: 48px 0;
+  color: var(--mute);
+  text-align: center;
+}

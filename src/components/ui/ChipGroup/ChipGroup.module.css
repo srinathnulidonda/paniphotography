@@ -16,7 +16,15 @@
   background: none;
   font: 500 0.875rem var(--sans);
   color: var(--fg);
-  transition: background 0.2s, border-color 0.2s;
+  touch-action: manipulation;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.chip:active {
+  transform: scale(0.97);
 }
 
 @media (hover: hover) {
@@ -48,10 +56,9 @@
   }
 
   .chip {
-    height: 38px;
     gap: 4px;
-    padding: 0 12px;
-    border-radius: 9px;
+    padding: 0 14px;
+    border-radius: 10px;
     font-size: 0.8125rem;
   }
 

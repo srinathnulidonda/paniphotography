@@ -1,67 +1,119 @@
 /* src/components/ui/Button/Button.module.css */
 .btn {
+  --bg-c: var(--fg);
+  --fg-c: var(--bg);
+  --bd-c: transparent;
+  --ring: var(--fg);
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 52px;
-  padding: 0 32px;
+  gap: 10px;
+  box-sizing: border-box;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1px solid var(--bd-c);
   border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
+  background: var(--bg-c);
+  color: var(--fg-c);
+  font: 600 0.95rem/1.2 var(--sans);
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
   -webkit-appearance: none;
   appearance: none;
-  text-decoration: none;
-  font: 600 0.95rem var(--sans);
-  letter-spacing: 0.01em;
-  transition: box-shadow 0.25s, transform 0.15s;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .btn::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: -1;
   background: currentColor;
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity 0.2s ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .btn:focus-visible::after {
   opacity: 0.12;
 }
 
-.btn:active {
-  transform: scale(0.97);
+.secondary {
+  --bg-c: transparent;
+  --fg-c: var(--fg);
+  --bd-c: var(--line-strong);
 }
 
-.solid {
-  background: var(--hero-fg);
-  color: var(--hero-bg);
+.ghost {
+  --bg-c: transparent;
+  --fg-c: var(--fg);
+  --bd-c: transparent;
+}
+
+.onDark {
+  --ring: var(--hero-fg);
+}
+
+.onDark.primary {
+  --bg-c: var(--hero-fg);
+  --fg-c: var(--hero-bg);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
-.line {
-  background: rgba(0, 0, 0, 0.12);
-  border-color: color-mix(in srgb, var(--hero-fg) 55%, transparent);
-  color: var(--hero-fg);
+.onDark.secondary {
+  --bg-c: rgba(var(--hero-rgb), 0.32);
+  --fg-c: var(--hero-fg);
+  --bd-c: color-mix(in srgb, var(--hero-fg) 60%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 
-.fill {
-  background: var(--fg);
-  color: var(--bg);
+.onDark.ghost {
+  --fg-c: var(--hero-fg);
 }
 
-.out {
-  border-color: var(--line-strong);
-  color: var(--fg);
+.large {
+  min-height: 56px;
+  padding: 0 24px;
+}
+
+.hero {
+  min-height: 56px;
+  padding: 15px 30px;
+  gap: 12px;
+  font-size: 0.94rem;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.block {
+  width: 100%;
 }
 
 .icon {
   display: inline-flex;
   flex: none;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.3s var(--ease);
 }
 
 .icon svg {
@@ -78,7 +130,7 @@
 
 .rollFront {
   display: block;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease);
 }
 
 .rollBack {
@@ -88,17 +140,36 @@
   align-items: center;
   justify-content: center;
   transform: translateY(100%);
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s var(--ease);
 }
 
-.hero {
-  height: auto;
-  min-height: 56px;
-  padding: 15px 30px;
-  gap: 12px;
-  font-size: 0.94rem;
-  line-height: 1.3;
-  text-align: center;
+.spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.disabled {
+  opacity: 0.5;
+}
+
+.disabled,
+.loading {
+  pointer-events: none;
+}
+
+.loading {
+  cursor: progress;
 }
 
 @media (hover: hover) {
@@ -106,12 +177,20 @@
     opacity: 0.08;
   }
 
-  .solid:hover {
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  .btn:hover {
+    transform: translateY(-1px);
   }
 
-  .line:hover {
-    border-color: var(--hero-fg);
+  .primary:hover {
+    box-shadow: 0 8px 22px -10px rgb(0 0 0 / 0.55);
+  }
+
+  .secondary:hover {
+    --bd-c: var(--fg);
+  }
+
+  .onDark.secondary:hover {
+    --bd-c: var(--hero-fg);
   }
 
   .hero:hover {
@@ -134,8 +213,12 @@
   }
 }
 
-.hero:active {
+.btn:active {
   transform: scale(0.97);
+}
+
+.btn:active::after {
+  opacity: 0.14;
 }
 
 @media (max-width: 520px) {

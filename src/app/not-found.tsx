@@ -5,7 +5,6 @@ import BackButton from "@/components/ui/BackButton/BackButton";
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: false },
-  alternates: { canonical: null },
 };
 
 export default function NotFound() {
@@ -13,7 +12,7 @@ export default function NotFound() {
     <main
       id="main"
       tabIndex={-1}
-      className="wrap"
+      className="wrap enter"
       style={{
         minHeight: "100svh",
         display: "flex",

@@ -1,9 +1,9 @@
 // src/app/layout.tsx
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import Ripple from "@/components/ui/Ripple/Ripple";
 import { instrumentSerif, manrope } from "@/config/fonts";
 import { LOCATION, siteConfig, THEME_KEY } from "@/config/site";
-import { buildJsonLd } from "@/lib/structuredData";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   creator: siteConfig.author,
   publisher: siteConfig.name,
   category: "photography",
-  alternates: { canonical: "/", languages: { "en-IN": "/", "x-default": "/" } },
   icons: {
     icon: [
       { url: "/branding/favicon.ico", sizes: "32x32" },
@@ -83,7 +82,6 @@ export const viewport: Viewport = {
 };
 
 const themeScript = `try{var t=localStorage.getItem("${THEME_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
-const jsonLd = buildJsonLd();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -101,7 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <Ripple />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+        <Analytics />
       </body>
     </html>
   );

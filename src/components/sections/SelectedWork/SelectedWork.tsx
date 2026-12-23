@@ -1,6 +1,5 @@
 // src/components/sections/SelectedWork/SelectedWork.tsx
 "use client";
-
 import { useMemo, useState } from "react";
 import LazyLightbox from "@/components/gallery/Lightbox/LazyLightbox";
 import PhotoGrid from "@/components/gallery/PhotoGrid/PhotoGrid";
@@ -19,12 +18,18 @@ const categories = [
 
 export default function SelectedWork() {
   const [current, setCurrent] = useState("All");
+  const [animate, setAnimate] = useState(false);
   const lightbox = useLightbox();
 
   const list = useMemo(
     () => highlights.filter((p) => current === "All" || p.album === current),
     [current],
   );
+
+  const choose = (value: string) => {
+    setAnimate(true);
+    setCurrent(value);
+  };
 
   return (
     <section id="work" aria-labelledby="work-title">
@@ -37,7 +42,7 @@ export default function SelectedWork() {
           <ChipGroup
             options={categories}
             value={current}
-            onChange={setCurrent}
+            onChange={choose}
             label="Filter photos"
             scrollOnMobile
           />
@@ -45,7 +50,9 @@ export default function SelectedWork() {
         <p className="sr-only" role="status">
           {`Showing ${countText(list.length)}`}
         </p>
-        <PhotoGrid photos={list} onOpen={(k) => lightbox.openAt(list, k)} />
+        <div key={current} className={animate ? "fade-in" : undefined}>
+          <PhotoGrid photos={list} onOpen={(k) => lightbox.openAt(list, k)} />
+        </div>
       </div>
       <LazyLightbox
         photos={lightbox.photos}

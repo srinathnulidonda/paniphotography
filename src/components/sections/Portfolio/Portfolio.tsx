@@ -1,7 +1,6 @@
 // src/components/sections/Portfolio/Portfolio.tsx
 "use client";
-
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import AlbumCard from "@/components/gallery/AlbumCard/AlbumCard";
 import JustifiedGallery from "@/components/gallery/JustifiedGallery/JustifiedGallery";
 import LazyLightbox from "@/components/gallery/Lightbox/LazyLightbox";
@@ -109,11 +108,20 @@ export default function Portfolio() {
     setActive(i);
   };
 
-  const closeAlbum = () => {
+  const closeAlbum = useCallback(() => {
     restore.current = album?.name ?? null;
     setActive(null);
     scrollToSection();
-  };
+  }, [album]);
+
+  useEffect(() => {
+    if (active === null || lightbox.open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) closeAlbum();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active, lightbox.open, closeAlbum]);
 
   return (
     <section id="portfolio" aria-labelledby="portfolio-title">
@@ -123,13 +131,18 @@ export default function Portfolio() {
           title="Portfolio"
           sub="Browse my work by album. Pick one to see all of its photos."
         />
+        <p className="sr-only" role="status">
+          {album
+            ? `Showing the ${album.name} album, ${countText(album.photos.length)}`
+            : "Showing all albums"}
+        </p>
         {album ? (
           <div ref={viewRef}>
             <div ref={innerRef}>
               <div className={styles.albumbar} ref={barRef}>
                 <BackButton label="All albums" onClick={closeAlbum} />
                 <div className={styles.albumTitle}>
-                  <b className={styles.albumName}>{album.name}</b>
+                  <h3 className={styles.albumName}>{album.name}</h3>
                   <span className={styles.albumCount}>{countText(album.photos.length)}</span>
                 </div>
               </div>
@@ -143,6 +156,8 @@ export default function Portfolio() {
               </div>
             </div>
           </div>
+        ) : albums.length === 0 ? (
+          <p className={styles.empty}>Albums are coming soon.</p>
         ) : (
           <div className={styles.albums}>
             {albums.map((a, i) => (

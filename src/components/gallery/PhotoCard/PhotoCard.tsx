@@ -30,6 +30,7 @@ export default function PhotoCard({
       style={cardStyle}
       aria-label={`Open ${photo.title}`}
       data-tile
+      data-reveal={variant === "masonry" ? "" : undefined}
       onClick={onOpen}
     >
       <Image
@@ -40,6 +41,9 @@ export default function PhotoCard({
         sizes={sizes}
         placeholder="blur"
       />
+      <span className={styles.cap} aria-hidden="true">
+        {photo.title}
+      </span>
     </button>
   );
 }

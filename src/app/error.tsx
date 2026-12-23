@@ -1,6 +1,5 @@
 // src/app/error.tsx
 "use client";
-
 import { useEffect } from "react";
 import Button from "@/components/ui/Button/Button";
 
@@ -19,7 +18,7 @@ export default function ErrorPage({
         <main
             id="main"
             tabIndex={-1}
-            className="wrap"
+            className="wrap enter"
             style={{
                 minHeight: "100svh",
                 display: "flex",
@@ -33,9 +32,19 @@ export default function ErrorPage({
             <p style={{ margin: 0, color: "var(--mute)" }}>
                 An unexpected error occurred. Please try again.
             </p>
-            <Button variant="fill" onClick={reset}>
-                Try again
-            </Button>
+            {error.digest && (
+                <p style={{ margin: 0, color: "var(--mute)", fontSize: "0.85rem" }}>
+                    Reference: {error.digest}
+                </p>
+            )}
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+                <Button variant="primary" onClick={reset}>
+                    Try again
+                </Button>
+                <Button variant="secondary" href="/">
+                    Back to home
+                </Button>
+            </div>
         </main>
     );
 }

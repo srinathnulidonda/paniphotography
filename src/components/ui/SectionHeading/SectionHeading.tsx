@@ -11,7 +11,7 @@ interface SectionHeadingProps {
 
 export default function SectionHeading({ id, title, sub, children }: SectionHeadingProps) {
   return (
-    <div className={styles.head}>
+    <div className={styles.head} data-reveal>
       <div>
         <h2 id={id}>{title}</h2>
         {sub && <p className={styles.sub}>{sub}</p>}

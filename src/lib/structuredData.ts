@@ -3,6 +3,7 @@ import { CONTACT, LOCATION, SERVICES, siteConfig } from "@/config/site";
 import { about } from "@/data/about";
 import { photos } from "@/data/photos";
 import { instagramHref } from "@/lib/contact";
+
 export const LAST_UPDATED = "2026-12-23";
 
 const home = `${siteConfig.url}/`;
@@ -14,6 +15,7 @@ const mimeOf = (src: string) =>
 
 const alternateNames = ["PaniPhotography", new URL(home).hostname];
 const telephone = `+${CONTACT.whatsapp}`;
+const licensePage = abs("/license");
 
 const city = {
     "@type": "City",
@@ -60,6 +62,7 @@ export function buildJsonLd(): string {
                 height: siteConfig.ogImageSize.height,
                 encodingFormat: mimeOf(siteConfig.ogImage),
                 caption: `${siteConfig.name} – ${siteConfig.headline}`,
+                representativeOfPage: true,
             },
             {
                 "@type": "Person",
@@ -128,6 +131,7 @@ export function buildJsonLd(): string {
                 "@id": idOf("gallery"),
                 name: `${siteConfig.name} portfolio`,
                 url: `${home}#portfolio`,
+                inLanguage: "en-IN",
                 about: ref("business"),
                 creator: ref("person"),
                 image: photos.map((p, i) => ({
@@ -146,7 +150,8 @@ export function buildJsonLd(): string {
                     creditText: siteConfig.name,
                     copyrightNotice: credit,
                     copyrightHolder: ref("business"),
-                    acquireLicensePage: `${home}#contact`,
+                    license: licensePage,
+                    acquireLicensePage: licensePage,
                 })),
             },
         ],

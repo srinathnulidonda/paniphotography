@@ -5,6 +5,9 @@
   --hero-fg: #f4f4f1;
   --hero-mute: #d0d0cc;
   --ok: #15803d;
+  --ok-inv: #4ade80;
+  --err: #b3261e;
+  --on-err: #fff;
   --bg: #f4f4f1;
   --fg: #121212;
   --mute: #5c5c58;
@@ -19,12 +22,16 @@
   --pad-l: max(var(--pad), env(safe-area-inset-left, 0px));
   --pad-r: max(var(--pad), env(safe-area-inset-right, 0px));
   --gap: clamp(10px, 1vw, 20px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --ok: #4ade80;
+    --ok-inv: #15803d;
+    --err: #ff8a80;
+    --on-err: #000;
     --bg: #000;
     --fg: #f4f4f1;
     --mute: #a3a39e;
@@ -43,6 +50,9 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ok: #4ade80;
+  --ok-inv: #15803d;
+  --err: #ff8a80;
+  --on-err: #000;
   --bg: #000;
   --fg: #f4f4f1;
   --mute: #a3a39e;
@@ -115,6 +125,13 @@ body {
   background: var(--bg);
   color: var(--fg);
   font: 400 1.05rem/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--fg);
+  color: var(--bg);
 }
 
 a {
@@ -170,15 +187,19 @@ main:focus {
   z-index: 100;
   padding: 12px 20px;
   border-radius: 999px;
-  background: var(--hero-fg);
-  color: var(--hero-bg);
+  background: var(--fg);
+  color: var(--bg);
   font-weight: 600;
   text-decoration: none;
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 .skip-link:focus-visible {
   top: calc(12px + env(safe-area-inset-top, 0px));
-  outline-color: var(--hero-fg);
+  outline: 2px solid var(--bg);
+  outline-offset: -5px;
 }
 
 .wrap {
@@ -199,6 +220,58 @@ h2 {
   margin: 0;
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.enter {
+  animation: enter 0.5s var(--ease) both;
+}
+
+.fade-in {
+  animation: fade-in 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    [data-reveal] {
+      animation: reveal var(--ease) both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--r, 0) * 6%) entry calc(38% + var(--r, 0) * 6%);
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
