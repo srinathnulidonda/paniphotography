@@ -7,25 +7,15 @@ import { LAST_UPDATED } from "@/lib/structuredData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const images = [
-    `${siteConfig.url}${siteConfig.ogImage}`,
-    `${siteConfig.url}/images/hero/hero.webp`,
-    `${siteConfig.url}${about.image}`,
-    ...photos.map((p) => `${siteConfig.url}${p.image.src}`),
+    ...new Set(
+      ["/images/hero/hero.webp", about.image, ...photos.map((p) => p.image.src)].map(
+        (src) => `${siteConfig.url}${src}`,
+      ),
+    ),
   ];
 
   return [
-    {
-      url: `${siteConfig.url}/`,
-      lastModified: LAST_UPDATED,
-      changeFrequency: "monthly",
-      priority: 1,
-      images,
-    },
-    {
-      url: `${siteConfig.url}/license`,
-      lastModified: LAST_UPDATED,
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
+    { url: `${siteConfig.url}/`, lastModified: LAST_UPDATED, images },
+    { url: `${siteConfig.url}/license`, lastModified: LAST_UPDATED },
   ];
 }

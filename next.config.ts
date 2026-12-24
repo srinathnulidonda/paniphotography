@@ -1,7 +1,10 @@
 // next.config.ts
 import type { NextConfig } from "next";
 
+const HOST = "paniphotography.vercel.app";
 const isDev = process.env.NODE_ENV !== "production";
+const isProduction = process.env.VERCEL_ENV === "production";
+const isPreview = process.env.VERCEL_ENV === "preview";
 
 const csp = [
   "default-src 'self'",
@@ -35,6 +38,7 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
   { key: "X-DNS-Prefetch-Control", value: "on" },
+  ...(isPreview ? [{ key: "X-Robots-Tag", value: "noindex" }] : []),
 ];
 
 const staticAssetCache = [
@@ -48,6 +52,17 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 2592000,
+  },
+  async redirects() {
+    if (!isProduction) return [];
+    return [
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: HOST }],
+        destination: `https://${HOST}/:path*`,
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

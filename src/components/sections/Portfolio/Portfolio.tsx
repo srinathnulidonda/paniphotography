@@ -129,7 +129,7 @@ export default function Portfolio() {
         <SectionHeading
           id="portfolio-title"
           title="Portfolio"
-          sub="Browse my work by album. Pick one to see all of its photos."
+          sub="Portrait, fashion and architecture photography from Hyderabad. Pick an album to see its photos."
         />
         <p className="sr-only" role="status">
           {album

@@ -84,7 +84,8 @@ export default function ContactForm() {
     if (sending) return;
     const text = compose();
     if (!text) return;
-    const { href, trimmed } = mailtoFor(`${need} shoot enquiry`, text);
+    const subject = need === "Something else" ? "Photography enquiry" : `${need} shoot enquiry`;
+    const { href, trimmed } = mailtoFor(subject, text);
     setSending(true);
     window.location.href = href;
     if (trimmed) {

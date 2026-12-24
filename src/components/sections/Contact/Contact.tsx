@@ -61,8 +61,8 @@ export default function Contact() {
             Let’s make something together
           </h2>
           <p className={styles.sub} data-reveal>
-            Portraits, small events or a practice shoot. Tell me what you have in mind and I’ll
-            reply within a day or two.
+            Book a photoshoot in Hyderabad for portraits, fashion, small events, products or
+            practice. Tell me what you have in mind and I’ll reply within a day or two.
           </p>
           <div className={styles.list}>
             <ContactItem

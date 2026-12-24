@@ -6,13 +6,8 @@ export const LOCATION = {
   country: "IN",
 };
 
-const resolveSiteUrl = (): string => {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  if (explicit) return explicit;
-  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (production) return `https://${production}`;
-  return "https://paniphotography.vercel.app";
-};
+export const SITE_URL = "https://paniphotography.vercel.app";
+export const HOME_URL = `${SITE_URL}/`;
 
 export const siteConfig = {
   name: "Pani Photography",
@@ -21,8 +16,8 @@ export const siteConfig = {
   headline: "Portrait, fashion and architecture photographer in Hyderabad",
   tagline: "Storytelling. Real Emotions.",
   description:
-    "Pani Photography is a Hyderabad photographer for portrait, fashion and architecture. Browse the portfolio, see recent work and book a shoot.",
-  url: resolveSiteUrl().replace(/\/$/, ""),
+    "Pani Photography by Chakrapani: portrait, fashion and architecture photography in Hyderabad, plus small events and product shoots. See the work and book.",
+  url: SITE_URL,
   ogImage: "/images/og-image.jpg",
   ogImageSize: { width: 1200, height: 630 },
   keywords: [
@@ -42,6 +37,8 @@ export const SERVICES = [
   "Portrait photography",
   "Fashion photography",
   "Architecture photography",
+  "Event photography",
+  "Product photography",
 ];
 
 export const navLinks = [
@@ -58,6 +55,6 @@ export const CONTACT = {
   city: `${LOCATION.locality}, ${LOCATION.region}`,
 };
 
-export const shootTypes = ["Portrait", "Event", "Product", "Something else"];
+export const shootTypes = ["Portrait", "Fashion", "Architecture", "Event", "Product", "Something else"];
 
 export const THEME_KEY = "pani-theme";

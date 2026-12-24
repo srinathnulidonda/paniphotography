@@ -41,9 +41,6 @@ export default function PhotoCard({
         sizes={sizes}
         placeholder="blur"
       />
-      <span className={styles.cap} aria-hidden="true">
-        {photo.title}
-      </span>
     </button>
   );
 }

@@ -1,19 +1,18 @@
 // src/lib/structuredData.ts
-import { CONTACT, LOCATION, SERVICES, siteConfig } from "@/config/site";
+import { CONTACT, HOME_URL, LOCATION, SERVICES, siteConfig } from "@/config/site";
 import { about } from "@/data/about";
 import { photos } from "@/data/photos";
 import { instagramHref } from "@/lib/contact";
 
-export const LAST_UPDATED = "2026-12-23";
+export const LAST_UPDATED = "2026-12-24";
 
-const home = `${siteConfig.url}/`;
+const home = HOME_URL;
 const abs = (path: string) => `${siteConfig.url}${path}`;
 const idOf = (hash: string) => `${home}#${hash}`;
 const ref = (hash: string) => ({ "@id": idOf(hash) });
 const mimeOf = (src: string) =>
     src.endsWith(".png") ? "image/png" : src.endsWith(".webp") ? "image/webp" : "image/jpeg";
 
-const alternateNames = ["PaniPhotography", new URL(home).hostname];
 const telephone = `+${CONTACT.whatsapp}`;
 const licensePage = abs("/license");
 
@@ -35,7 +34,7 @@ export function buildJsonLd(): string {
                 "@id": idOf("website"),
                 url: home,
                 name: siteConfig.name,
-                alternateName: alternateNames,
+                alternateName: ["PaniPhotography", "Pani Photography Hyderabad"],
                 description: siteConfig.description,
                 inLanguage: "en-IN",
                 publisher: ref("business"),
@@ -78,10 +77,10 @@ export function buildJsonLd(): string {
                 sameAs: [instagramHref()],
             },
             {
-                "@type": "ProfessionalService",
+                "@type": "LocalBusiness",
                 "@id": idOf("business"),
                 name: siteConfig.name,
-                alternateName: alternateNames,
+                alternateName: "PaniPhotography",
                 url: home,
                 slogan: siteConfig.tagline,
                 image: [abs(siteConfig.ogImage), abs(about.image)],

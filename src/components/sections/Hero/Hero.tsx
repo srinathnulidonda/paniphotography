@@ -43,9 +43,12 @@ export default function Hero() {
               sizes="(max-width: 520px) 300px, (max-width: 820px) 380px, (max-width: 1050px) 400px, 560px"
               preload
             />
-            <span className="sr-only"> – {siteConfig.headline}</span>
           </h1>
-          <p className={styles.tagline}>{siteConfig.tagline}</p>
+          <p className={styles.tagline}>
+            {siteConfig.tagline}
+            <br />
+            {siteConfig.headline}
+          </p>
           <div className={styles.btns}>
             <Button
               variant="primary"

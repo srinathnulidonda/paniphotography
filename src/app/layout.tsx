@@ -1,5 +1,6 @@
 // src/app/layout.tsx
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import Ripple from "@/components/ui/Ripple/Ripple";
 import { instrumentSerif, manrope } from "@/config/fonts";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: { default: siteConfig.title, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  keywords: siteConfig.keywords,
+  appleWebApp: { title: siteConfig.name },
   authors: [{ name: siteConfig.author, url: siteConfig.url }],
   creator: siteConfig.author,
   publisher: siteConfig.name,
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     icon: [
       { url: "/branding/favicon.ico", sizes: "32x32" },
       { url: "/branding/favicon.svg", type: "image/svg+xml" },
+      { url: "/branding/icon-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [{ url: "/branding/apple-touch-icon.png", sizes: "512x512" }],
   },
@@ -44,7 +46,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: siteConfig.title,
     description: siteConfig.description,
-    url: "/",
     siteName: siteConfig.name,
     locale: "en_IN",
     type: "website",
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Ripple />
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
