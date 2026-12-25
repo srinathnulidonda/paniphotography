@@ -64,6 +64,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [{ source: "/ig", destination: "/" }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
