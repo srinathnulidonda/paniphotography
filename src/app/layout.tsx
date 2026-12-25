@@ -2,6 +2,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
+import Clarity from "@/components/insights/Clarity";
 import Ripple from "@/components/ui/Ripple/Ripple";
 import { instrumentSerif, manrope } from "@/config/fonts";
 import { LOCATION, siteConfig, THEME_KEY } from "@/config/site";
@@ -38,7 +39,9 @@ export const metadata: Metadata = {
   },
   formatDetection: { email: false, address: false, telephone: false },
   verification: {
-    google: process.env.GOOGLE_SITE_VERIFICATION,
+    google: [process.env.GOOGLE_SITE_VERIFICATION, "iKhuoAX_GUPcDbl-uFnwMv8mCXDoFeKCx0jeQ0Q9Vu0"].filter(
+      (value): value is string => Boolean(value),
+    ),
     other: process.env.BING_SITE_VERIFICATION
       ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
       : undefined,
@@ -102,6 +105,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Ripple />
         <Analytics />
         <SpeedInsights />
+        <Clarity />
       </body>
     </html>
   );
