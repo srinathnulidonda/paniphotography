@@ -3,11 +3,15 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useId, type CSSProperties, type ReactNode } from "react";
+import { Donut, TimeChart } from "@/components/insights/Charts/Charts";
+import { smoothPath, type XY } from "@/components/insights/Charts/path";
+import { number, shortDate } from "@/components/insights/format";
+import Motion from "@/components/insights/Motion";
 import Navbar from "@/components/insights/Navbar/Navbar";
 import Sidebar, { TABS, type Tab } from "@/components/insights/Sidebar/Sidebar";
 import { getBehaviour, getSearch, getSpeed, getTraffic, type Row, type Strategy } from "@/lib/insights";
-import { COOKIE, verifySession } from "@/lib/session";
+import { COOKIE, getUsername, verifySession } from "@/lib/session";
 import styles from "./insights.module.css";
 
 export const maxDuration = 60;
@@ -17,12 +21,10 @@ type Cell = string | number | null;
 type Record_ = Record<string, Cell>;
 type Column = { key: string; label: string; suffix?: string };
 type View = { tab: Tab; days: number; sort: string; retry: string };
-type Point = { day: string; value: number };
-type Compare = { text: string; tone: "good" | "bad" | "flat" };
+type Compare = { text: string; tone: "good" | "bad" | "warn" | "flat" };
 
-const number = (value: number) => value.toLocaleString("en-IN", { maximumFractionDigits: 1 });
-const shortDate = (day: string) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
+const RANGES = [7, 28, 90];
+const order = (index: number) => ({ "--i": Math.min(index, 8) }) as CSSProperties;
 const words = (value: string) => {
     const spaced = value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/_/g, " ").toLowerCase();
     return spaced.charAt(0).toUpperCase() + spaced.slice(1);
@@ -51,8 +53,10 @@ function Freshness({ at, every }: { at: string; every: string }) {
     });
     return (
         <p className={styles.fresh}>
-            <span aria-hidden className={styles.dot} />
-            Fetched <time dateTime={at}>{stamp} IST</time>, refreshes {every}
+            <span aria-hidden="true" className={styles.dot} />
+            <span>
+                Fetched <time dateTime={at}>{stamp} IST</time>, refreshes {every}
+            </span>
         </p>
     );
 }
@@ -67,163 +71,86 @@ function Section({ title, hint, fresh, children }: { title: string; hint: string
                 </div>
                 {fresh}
             </div>
-            {children}
+            <div className={styles.bento}>{children}</div>
         </section>
     );
 }
 
 function ErrorState({ message, href }: { message: string; href: string }) {
     return (
-        <div role="alert" className={styles.errorBox}>
+        <div role="alert" className={`${styles.card} ${styles.state} ${styles.error}`}>
+            <span aria-hidden="true" className={styles.stateIcon}>!</span>
             <h3 className={styles.subheading}>This data didn’t load</h3>
             <p>{message}</p>
-            <a href={href} className={styles.button}>
-                Try again
-            </a>
+            <a href={href} className={styles.button}>Try again</a>
         </div>
     );
 }
 
 function Empty({ children }: { children: ReactNode }) {
-    return <p className={styles.empty}>{children}</p>;
+    return (
+        <div className={styles.state}>
+            <span aria-hidden="true" className={styles.stateIcon}>∅</span>
+            <p>{children}</p>
+        </div>
+    );
 }
 
 function Sparkline({ values }: { values: number[] }) {
-    if (values.length < 2) return null;
+    const gradient = `spark-${useId().replace(/[^\w-]/g, "")}`;
+    if (values.length < 2) return <div className={styles.spark} aria-hidden="true" />;
     const min = Math.min(...values);
     const range = Math.max(...values) - min || 1;
-    const line = values.map((v, i) => `${(i / (values.length - 1)) * 100},${30 - ((v - min) / range) * 28}`).join(" ");
+    const points = values.map((value, i): XY => [(i / (values.length - 1)) * 100, 29 - ((value - min) / range) * 26]);
+    const line = smoothPath(points);
+    const [lastX, lastY] = points[points.length - 1];
     return (
         <svg viewBox="0 0 100 32" preserveAspectRatio="none" className={styles.spark} aria-hidden="true">
-            <polyline points={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+            <defs>
+                <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" className={styles.sparkTop} />
+                    <stop offset="1" className={styles.sparkBottom} />
+                </linearGradient>
+            </defs>
+            <path d={`${line} L100,32 L0,32 Z`} fill={`url(#${gradient})`} />
+            <path d={line} className={styles.sparkLine} vectorEffect="non-scaling-stroke" />
+            <path d={`M${lastX},${lastY}h0`} className={styles.sparkDot} vectorEffect="non-scaling-stroke" />
         </svg>
     );
 }
 
-function Kpi({ label, value, explain, comparison, trend = [] }: { label: string; value: string; explain: string; comparison: Compare; trend?: number[] }) {
+function Kpi({ label, value, explain, comparison, trend, index, className = styles.kpi }: {
+    label: string;
+    value: string;
+    explain: string;
+    comparison: Compare;
+    trend?: number[];
+    index: number;
+    className?: string;
+}) {
     return (
-        <article className={styles.kpi}>
+        <article className={`${styles.card} ${styles.lift} ${className}`} style={order(index)} data-tilt>
             <h3 className={styles.kpiLabel}>{label}</h3>
             <p className={styles.kpiValue}>{value}</p>
-            <Sparkline values={trend} />
-            <p className={styles.delta} data-tone={comparison.tone}>
-                {comparison.text}
-            </p>
+            <p className={styles.delta} data-tone={comparison.tone}>{comparison.text}</p>
+            {trend && <Sparkline values={trend} />}
             <p className={styles.explain}>{explain}</p>
         </article>
     );
 }
 
-function bucket(points: Point[]) {
-    const size = points.length > 31 ? 7 : 1;
-    const groups: { key: string; label: string; value: number }[] = [];
-    for (let end = points.length; end > 0; end -= size) {
-        const slice = points.slice(Math.max(0, end - size), end);
-        const first = shortDate(slice[0].day);
-        const last = shortDate(slice[slice.length - 1].day);
-        groups.unshift({
-            key: slice[0].day,
-            label: first === last ? first : `${first} – ${last}`,
-            value: slice.reduce((sum, p) => sum + p.value, 0),
-        });
-    }
-    return { groups, weekly: size === 7 };
-}
-
-function Chart({ title, unit, points }: { title: string; unit: string; points: Point[] }) {
-    const { groups, weekly } = bucket(points);
-    const max = Math.max(...groups.map((g) => g.value), 0);
-    const heading = `${title} by ${weekly ? "week" : "day"}`;
-    if (max === 0) {
-        return (
-            <figure className={styles.panel}>
-                <figcaption className={styles.subheading}>{heading}</figcaption>
-                <Empty>No {unit} recorded in this period. Try a longer range or check back tomorrow.</Empty>
-            </figure>
-        );
-    }
-    const raw = max / 4;
-    const power = 10 ** Math.floor(Math.log10(raw));
-    const ratio = raw / power;
-    const step = Math.max(1, (ratio <= 1 ? 1 : ratio <= 2 ? 2 : ratio <= 5 ? 5 : 10) * power);
-    const top = step * 4;
-    const x = (i: number) => ((i + 0.5) / groups.length) * 1000;
-    const line = groups.map((g, i) => `${x(i)},${100 - (g.value / top) * 100}`).join(" ");
-    const marks = [...new Set([0, Math.floor((groups.length - 1) / 2), groups.length - 1])];
-
-    return (
-        <figure className={styles.panel}>
-            <figcaption className={styles.subheading}>{heading}</figcaption>
-            <div className={styles.chart}>
-                <div className={styles.yAxis} aria-hidden="true">
-                    {[4, 3, 2, 1, 0].map((n) => (
-                        <span key={n}>{number(step * n)}</span>
-                    ))}
-                </div>
-                <div className={styles.plot}>
-                    <div className={styles.grid} aria-hidden="true">
-                        {[0, 1, 2, 3, 4].map((n) => (
-                            <span key={n} />
-                        ))}
-                    </div>
-                    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" className={styles.svg} aria-hidden="true">
-                        <polygon points={`${x(0)},100 ${line} ${x(groups.length - 1)},100`} className={styles.area} />
-                        <polyline points={line} className={styles.line} vectorEffect="non-scaling-stroke" />
-                    </svg>
-                    <div className={styles.hits}>
-                        {groups.map((g, i) => (
-                            <span
-                                key={g.key}
-                                tabIndex={0}
-                                role="img"
-                                aria-label={`${g.label}: ${number(g.value)} ${unit}`}
-                                className={styles.hit}
-                                data-side={i < groups.length / 2 ? "start" : "end"}
-                            >
-                                <span className={styles.point} style={{ bottom: `${(g.value / top) * 100}%` }} />
-                                <span className={styles.tooltip} aria-hidden="true">
-                                    <b>
-                                        {number(g.value)} {unit}
-                                    </b>
-                                    {g.label}
-                                </span>
-                            </span>
-                        ))}
-                    </div>
-                </div>
-                <div className={styles.xAxis} aria-hidden="true">
-                    {marks.map((i) => (
-                        <span key={i}>{shortDate(groups[i].key)}</span>
-                    ))}
-                </div>
-            </div>
-            <details className={styles.details}>
-                <summary>View as a list</summary>
-                <ul>
-                    {groups.map((g) => (
-                        <li key={g.key}>
-                            <span>{g.label}</span>
-                            <b>{number(g.value)}</b>
-                        </li>
-                    ))}
-                </ul>
-            </details>
-        </figure>
-    );
-}
-
-function BarList({ title, rows, empty = "Nothing recorded in this period yet." }: { title: string; rows: Row[]; empty?: string }) {
+function BarList({ title, rows, index, className = styles.third, empty = "Nothing recorded in this period yet." }: { title: string; rows: Row[]; index: number; className?: string; empty?: string }) {
     const max = Math.max(...rows.map((row) => row.value), 1);
     return (
-        <div className={styles.panel}>
+        <div className={`${styles.card} ${className}`} style={order(index)}>
             <h3 className={styles.subheading}>{title}</h3>
             {rows.length === 0 ? (
                 <Empty>{empty}</Empty>
             ) : (
                 <ul className={styles.bars}>
-                    {rows.map((row, index) => (
-                        <li key={`${row.label}-${index}`} className={styles.bar}>
-                            <span aria-hidden className={styles.fill} style={{ width: `${(row.value / max) * 100}%` }} />
+                    {rows.map((row, i) => (
+                        <li key={`${row.label}-${i}`} className={styles.bar}>
+                            <span aria-hidden="true" className={styles.fill} style={{ width: `${(row.value / max) * 100}%` }} />
                             <span className={styles.name}>
                                 {row.label}
                                 {row.note && <small>{row.note}</small>}
@@ -237,7 +164,7 @@ function BarList({ title, rows, empty = "Nothing recorded in this period yet." }
     );
 }
 
-function DataTable({ id, title, columns, rows, view, empty }: { id: string; title: string; columns: Column[]; rows: Record_[]; view: View; empty: string }) {
+function DataTable({ id, title, columns, rows, view, empty, full }: { id: string; title: string; columns: Column[]; rows: Record_[]; view: View; empty: string; full?: boolean }) {
     const [table, key, direction] = view.sort.split(":");
     const active = table === id && columns.some((c) => c.key === key) ? key : "";
     const sorted = [...rows].sort((a, b) => {
@@ -246,8 +173,8 @@ function DataTable({ id, title, columns, rows, view, empty }: { id: string; titl
         const right = b[active];
         if (left === null) return 1;
         if (right === null) return -1;
-        const order = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right));
-        return direction === "asc" ? order : -order;
+        const result = typeof left === "number" && typeof right === "number" ? left - right : String(left).localeCompare(String(right));
+        return direction === "asc" ? result : -result;
     });
     const link = (column: Column) => {
         const numeric = typeof rows[0]?.[column.key] === "number";
@@ -265,9 +192,8 @@ function DataTable({ id, title, columns, rows, view, empty }: { id: string; titl
             </Link>
         );
     };
-
     return (
-        <div className={`${styles.panel} ${styles.tableBox}`} id={id}>
+        <div className={`${styles.card} ${styles.tableBox} ${full ? styles.full : ""}`} id={id}>
             <h3 className={styles.subheading}>{title}</h3>
             {rows.length === 0 ? (
                 <Empty>{empty}</Empty>
@@ -278,7 +204,7 @@ function DataTable({ id, title, columns, rows, view, empty }: { id: string; titl
                             <span key={column.key}>{link(column)}</span>
                         ))}
                     </div>
-                    <table className={styles.table} role="table">
+                    <table className={styles.table} role="table" aria-label={title}>
                         <thead role="rowgroup">
                             <tr role="row">
                                 {columns.map((column) => (
@@ -339,28 +265,23 @@ async function Traffic({ view }: { view: View }) {
     const versus = (now: number, before?: number | null): Compare =>
         data.days === 7 ? compare(now, before, 7) : { text: `Last ${data.days} days. Comparison is on the 7 day view`, tone: "flat" };
     const countries = data.countries.map((row) => ({ ...row, label: country(row.label) }));
-
     return (
         <Section title="Traffic" hint={hint} fresh={<Freshness at={result.fetchedAt} every="every 10 minutes" />}>
-            <div className={styles.kpis}>
-                <Kpi label="Visitors" value={number(data.total.visitors)} trend={data.trend.map((p) => p.visitors)} comparison={versus(data.total.visitors, data.before?.visitors)} explain="People who came to your site." />
-                <Kpi label="Page views" value={number(data.total.pageviews)} trend={data.trend.map((p) => p.views)} comparison={versus(data.total.pageviews, data.before?.pageviews)} explain="Total pages opened, including repeat views." />
-                <Kpi label="Views per visitor" value={number(perVisitor)} trend={data.trend.filter((p) => p.visitors > 0).map((p) => p.views / p.visitors)} comparison={versus(perVisitor, perBefore)} explain="Higher means people look around more." />
-                <Kpi label="From Instagram bio" value={number(data.instagram.visitors)} trend={data.trend.map((p) => p.instagram)} comparison={versus(data.instagram.visitors, data.instagramBefore?.visitors)} explain="Visitors who arrived through your /ig link." />
-            </div>
-            <Chart title="Visitors" unit="visitors" points={data.trend.map((p) => ({ day: p.day, value: p.visitors }))} />
+            <Kpi index={0} label="Visitors" value={number(data.total.visitors)} trend={data.trend.map((p) => p.visitors)} comparison={versus(data.total.visitors, data.before?.visitors)} explain="People who came to your site." />
+            <Kpi index={1} label="Page views" value={number(data.total.pageviews)} trend={data.trend.map((p) => p.views)} comparison={versus(data.total.pageviews, data.before?.pageviews)} explain="Total pages opened, including repeat views." />
+            <Kpi index={2} label="Views per visitor" value={number(perVisitor)} trend={data.trend.filter((p) => p.visitors > 0).map((p) => p.views / p.visitors)} comparison={versus(perVisitor, perBefore)} explain="Higher means people look around more." />
+            <Kpi index={3} label="From Instagram bio" value={number(data.instagram.visitors)} trend={data.trend.map((p) => p.instagram)} comparison={versus(data.instagram.visitors, data.instagramBefore?.visitors)} explain="Visitors who arrived through your /ig link." />
+            <TimeChart type="line" className={`${styles.card} ${full ? styles.wide : ""}`} title="Visitors" unit="visitors" points={data.trend.map((p) => ({ day: p.day, value: p.visitors }))} />
             {full && (
                 <>
-                    <Chart title="Page views" unit="views" points={data.trend.map((p) => ({ day: p.day, value: p.views }))} />
-                    <div className={styles.lists}>
-                        <BarList title="Pages" rows={data.pages} />
-                        <BarList title="Referrers" rows={data.referrers} />
-                        <BarList title="Countries" rows={countries} />
-                        <BarList title="Devices" rows={data.devices} />
-                        <BarList title="Browsers" rows={data.browsers} />
-                        <BarList title="Operating systems" rows={data.systems} />
-                        <BarList title="Routes" rows={data.routes} />
-                    </div>
+                    <Donut className={`${styles.card} ${styles.side}`} title="Devices" unit="visitors" rows={data.devices} />
+                    <TimeChart type="bar" className={styles.card} title="Page views" unit="views" points={data.trend.map((p) => ({ day: p.day, value: p.views }))} />
+                    <BarList index={0} title="Pages" rows={data.pages} />
+                    <BarList index={1} title="Referrers" rows={data.referrers} />
+                    <BarList index={2} title="Countries" rows={countries} />
+                    <BarList index={3} title="Browsers" rows={data.browsers} />
+                    <BarList index={4} title="Operating systems" rows={data.systems} />
+                    <BarList index={5} title="Routes" rows={data.routes} />
                 </>
             )}
         </Section>
@@ -389,31 +310,28 @@ async function Search({ view }: { view: View }) {
         { key: "position", label: "Position" },
     ];
     const none = "Google hasn’t reported any rows for this period. Try 28 or 90 days.";
-
     return (
         <Section title="Google Search" hint={`${hint} ${range}.`} fresh={<Freshness at={result.fetchedAt} every="every 15 minutes" />}>
-            <div className={styles.kpis}>
-                <Kpi label="Clicks" value={number(data.total.clicks)} trend={data.daily.map((p) => p.clicks)} comparison={compare(data.total.clicks, data.before?.clicks, view.days)} explain="Times someone chose your site in Google results." />
-                <Kpi label="Impressions" value={number(data.total.impressions)} trend={data.daily.map((p) => p.impressions)} comparison={compare(data.total.impressions, data.before?.impressions, view.days)} explain="Times your site appeared in results." />
-                <Kpi label="Click rate" value={seen ? `${number(data.total.ctr * 100)}%` : "–"} trend={data.daily.flatMap((p) => (p.ctr === null ? [] : [p.ctr]))} comparison={compare(data.total.ctr * 100, data.before ? data.before.ctr * 100 : null, view.days)} explain="Share of appearances that became clicks." />
-                <Kpi label="Average position" value={seen ? number(data.total.position) : "–"} trend={data.daily.flatMap((p) => (p.position === null ? [] : [-p.position]))} comparison={seen ? compare(data.total.position, data.before?.position, view.days, true) : { text: "No appearances in this period", tone: "flat" }} explain="Where you rank. Lower is better, and 1 is the top." />
-            </div>
-            <Chart title="Clicks" unit="clicks" points={data.daily.map((p) => ({ day: p.day, value: p.clicks }))} />
+            <Kpi index={0} label="Clicks" value={number(data.total.clicks)} trend={data.daily.map((p) => p.clicks)} comparison={compare(data.total.clicks, data.before?.clicks, view.days)} explain="Times someone chose your site in Google results." />
+            <Kpi index={1} label="Impressions" value={number(data.total.impressions)} trend={data.daily.map((p) => p.impressions)} comparison={compare(data.total.impressions, data.before?.impressions, view.days)} explain="Times your site appeared in results." />
+            <Kpi index={2} label="Click rate" value={seen ? `${number(data.total.ctr * 100)}%` : "–"} trend={data.daily.flatMap((p) => (p.ctr === null ? [] : [p.ctr]))} comparison={compare(data.total.ctr * 100, data.before ? data.before.ctr * 100 : null, view.days)} explain="Share of appearances that became clicks." />
+            <Kpi index={3} label="Average position" value={seen ? number(data.total.position) : "–"} trend={data.daily.flatMap((p) => (p.position === null ? [] : [-p.position]))} comparison={seen ? compare(data.total.position, data.before?.position, view.days, true) : { text: "No appearances in this period", tone: "flat" }} explain="Where you rank. Lower is better, and 1 is the top." />
+            <TimeChart type="line" className={`${styles.card} ${full ? styles.wide : ""}`} title="Clicks" unit="clicks" points={data.daily.map((p) => ({ day: p.day, value: p.clicks }))} />
             {full && (
                 <>
-                    <Chart title="Impressions" unit="impressions" points={data.daily.map((p) => ({ day: p.day, value: p.impressions }))} />
+                    <Donut className={`${styles.card} ${styles.side}`} title="Impressions by device" unit="impressions" rows={data.devices.map((r) => ({ label: r.label, value: r.impressions }))} />
+                    <TimeChart type="bar" className={styles.card} title="Impressions" unit="impressions" points={data.daily.map((p) => ({ day: p.day, value: p.impressions }))} />
                     <DataTable id="queries" title="Queries" columns={metrics("Query")} rows={data.queries} view={view} empty={none} />
                     <DataTable id="pages" title="Pages" columns={metrics("Page")} rows={data.pages} view={view} empty={none} />
                     <DataTable id="countries" title="Countries" columns={metrics("Country")} rows={data.countries} view={view} empty={none} />
                     <DataTable id="devices" title="Devices" columns={metrics("Device")} rows={data.devices} view={view} empty={none} />
-                    <div className={styles.lists}>
-                        <BarList title="Often seen, rarely clicked" rows={data.opportunities} empty="No query has 10 or more impressions with a click rate under 3%." />
-                        <BarList title="On page two of Google" rows={data.striking} empty="No queries rank between positions 11 and 20." />
-                    </div>
+                    <BarList index={0} className={styles.half} title="Often seen, rarely clicked" rows={data.opportunities} empty="No query has 10 or more impressions with a click rate under 3%." />
+                    <BarList index={1} className={styles.half} title="On page two of Google" rows={data.striking} empty="No queries rank between positions 11 and 20." />
                     {data.sitemaps === null ? (
                         <ErrorState message="Search Console did not return your sitemaps." href={view.retry} />
                     ) : (
                         <DataTable
+                            full
                             id="sitemaps"
                             title="Sitemaps"
                             columns={[
@@ -446,22 +364,27 @@ async function Behaviour({ view }: { view: View }) {
     const { data } = result;
     return (
         <Section title="Behaviour" hint={hint} fresh={<Freshness at={result.fetchedAt} every="every 6 hours" />}>
-            <div className={styles.kpis}>
-                {data.summary.map((item) => (
-                    <Kpi
-                        key={item.label}
-                        label={item.label}
-                        value={item.value === null ? "–" : `${number(item.value)}${item.suffix}`}
-                        explain={item.value === null ? `Clarity did not report this. ${item.explain}` : item.explain}
-                        comparison={{ text: "Last 3 days. Clarity provides no earlier period", tone: "flat" }}
-                    />
-                ))}
-            </div>
-            {data.details.length === 0 && <Empty>Clarity has no sessions yet. Data appears after visitors use the live site.</Empty>}
+            {data.summary.map((item, index) => (
+                <Kpi
+                    key={item.label}
+                    index={index}
+                    className={styles.kpiThird}
+                    label={item.label}
+                    value={item.value === null ? "–" : `${number(item.value)}${item.suffix}`}
+                    explain={item.value === null ? `Clarity did not report this. ${item.explain}` : item.explain}
+                    comparison={{ text: "Last 3 days. Clarity provides no earlier period", tone: "flat" }}
+                />
+            ))}
+            {data.details.length === 0 && (
+                <div className={styles.card}>
+                    <Empty>Clarity has no sessions yet. Data appears after visitors use the live site.</Empty>
+                </div>
+            )}
             {data.details.map((metric, index) => (
                 <DataTable
                     key={metric.name}
                     id={`clarity-${index}`}
+                    full={index === data.details.length - 1 && data.details.length % 2 === 1}
                     title={words(metric.name)}
                     columns={metric.columns.map((key) => ({ key, label: words(key) }))}
                     rows={metric.rows.map((row) =>
@@ -477,9 +400,11 @@ async function Behaviour({ view }: { view: View }) {
                     empty="No rows yet."
                 />
             ))}
-            <a href="https://clarity.microsoft.com/projects" target="_blank" rel="noreferrer" className={styles.button}>
-                Watch recordings and heatmaps in Clarity
-            </a>
+            <div>
+                <a href="https://clarity.microsoft.com/projects" target="_blank" rel="noreferrer" className={styles.button}>
+                    Watch recordings and heatmaps in Clarity
+                </a>
+            </div>
         </Section>
     );
 }
@@ -501,30 +426,28 @@ async function Speed({ strategy, view }: { strategy: Strategy; view: View }) {
             : score >= 0.9
                 ? { text: "● Good", tone: "good" }
                 : score >= 0.5
-                    ? { text: "◐ Needs work", tone: "flat" }
+                    ? { text: "◐ Needs work", tone: "warn" }
                     : { text: "○ Poor", tone: "bad" };
     return (
         <Section title={title} hint={hint} fresh={<Freshness at={result.fetchedAt} every="daily" />}>
-            <div className={styles.kpis}>
-                {result.data.map((item) => (
-                    <Kpi key={item.label} label={item.label} value={item.value ?? "–"} explain={item.explain} comparison={rate(item.score)} />
-                ))}
-            </div>
+            {result.data.map((item, index) => (
+                <Kpi key={item.label} index={index} label={item.label} value={item.value ?? "–"} explain={item.explain} comparison={rate(item.score)} />
+            ))}
         </Section>
     );
 }
 
-function Skeleton() {
+function Skeleton({ count = 4, chart = true }: { count?: number; chart?: boolean }) {
     return (
         <div role="status" className={styles.section}>
             <span className="sr-only">Loading data</span>
             <div className={`${styles.bone} ${styles.boneTitle}`} />
-            <div className={styles.kpis}>
-                {[0, 1, 2, 3].map((n) => (
-                    <div key={n} className={`${styles.bone} ${styles.boneCard}`} />
+            <div className={styles.bento}>
+                {Array.from({ length: count }, (_, n) => (
+                    <div key={n} className={`${styles.bone} ${styles.kpi} ${styles.boneCard}`} />
                 ))}
+                {chart && <div className={`${styles.bone} ${styles.boneChart}`} />}
             </div>
-            <div className={`${styles.bone} ${styles.boneChart}`} />
         </div>
     );
 }
@@ -539,57 +462,60 @@ const TITLES: Record<Tab, string> = {
 
 export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ days?: string; tab?: string; sort?: string }> }) {
     if (!verifySession((await cookies()).get(COOKIE)?.value)) redirect("/insights/login");
-
     const params = await searchParams;
-    const days = [28, 90].includes(Number(params.days)) ? Number(params.days) : 7;
+    const days = RANGES.includes(Number(params.days)) ? Number(params.days) : 7;
     const tab = TABS.find((name) => name === params.tab) ?? "overview";
     const view: View = { tab, days, sort: params.sort ?? "", retry: `/insights?tab=${tab}&days=${days}` };
     const ranged = tab === "overview" || tab === "traffic" || tab === "search";
-
+    const username = getUsername();
     return (
-        <div className={styles.shell}>
-            <Sidebar tab={tab} days={days} />
-            <Navbar tab={tab} days={days} />
-            <main id="main" tabIndex={-1} className={styles.main}>
-                <header className={styles.header}>
-                    <h1 className={styles.title}>{TITLES[tab]}</h1>
-                    {ranged && (
-                        <div className={styles.controls}>
-                            <nav aria-label="Date range" className={styles.ranges}>
-                                {[7, 28, 90].map((range) => (
+        <div className={styles.shell} data-ranged={ranged || undefined}>
+            <Sidebar name={username} tab={tab} days={days} />
+            <Navbar name={username} days={days} />
+            <div className={styles.column}>
+                <main id="main" tabIndex={-1} className={styles.main}>
+                    <header className={styles.header}>
+                        <h1 className={styles.title}>{TITLES[tab]}</h1>
+                        {ranged && (
+                            <nav aria-label="Date range" className={styles.ranges} style={{ "--active": RANGES.indexOf(days) } as CSSProperties}>
+                                {RANGES.map((range) => (
                                     <Link key={range} href={`/insights?tab=${tab}&days=${range}`} prefetch={false} aria-current={days === range ? "page" : undefined} className={styles.range}>
                                         {range} days
                                     </Link>
                                 ))}
                             </nav>
-                            <a href={`/insights/export?days=${days}`} className={styles.button}>
-                                Download CSV
-                            </a>
-                        </div>
-                    )}
-                </header>
-                {(tab === "overview" || tab === "traffic") && (
-                    <Suspense key={`traffic-${tab}-${days}`} fallback={<Skeleton />}>
-                        <Traffic view={view} />
-                    </Suspense>
-                )}
-                {(tab === "overview" || tab === "search") && (
-                    <Suspense key={`search-${tab}-${days}`} fallback={<Skeleton />}>
-                        <Search view={view} />
-                    </Suspense>
-                )}
-                {tab === "behaviour" && (
-                    <Suspense key="behaviour" fallback={<Skeleton />}>
-                        <Behaviour view={view} />
-                    </Suspense>
-                )}
-                {tab === "speed" &&
-                    (["mobile", "desktop"] as const).map((strategy) => (
-                        <Suspense key={strategy} fallback={<Skeleton />}>
-                            <Speed strategy={strategy} view={view} />
-                        </Suspense>
-                    ))}
-            </main>
+                        )}
+                    </header>
+                    <div key={`${tab}-${days}`} className={styles.page}>
+                        {(tab === "overview" || tab === "traffic") && (
+                            <Suspense fallback={<Skeleton />}>
+                                <Traffic view={view} />
+                            </Suspense>
+                        )}
+                        {(tab === "overview" || tab === "search") && (
+                            <Suspense fallback={<Skeleton />}>
+                                <Search view={view} />
+                            </Suspense>
+                        )}
+                        {tab === "behaviour" && (
+                            <Suspense fallback={<Skeleton count={6} chart={false} />}>
+                                <Behaviour view={view} />
+                            </Suspense>
+                        )}
+                        {tab === "speed" &&
+                            (["mobile", "desktop"] as const).map((strategy) => (
+                                <Suspense key={strategy} fallback={<Skeleton count={8} chart={false} />}>
+                                    <Speed strategy={strategy} view={view} />
+                                </Suspense>
+                            ))}
+                    </div>
+                </main>
+                <footer className={styles.footer}>
+                    <p>Private insights. Data from Vercel, Google and Microsoft Clarity.</p>
+                    <Link href="/">Back to the portfolio</Link>
+                </footer>
+            </div>
+            <Motion />
         </div>
     );
 }

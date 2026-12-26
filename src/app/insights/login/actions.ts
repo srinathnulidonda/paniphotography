@@ -8,7 +8,6 @@ import { checkPassword, COOKIE, createSession, isConfigured, MAX_AGE } from "@/l
 const WINDOW = 15 * 60 * 1000;
 const LIMIT = 5;
 const attempts = new Map<string, { count: number; reset: number }>();
-
 const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -22,7 +21,6 @@ const safeNext = (value: string) =>
 export async function login(formData: FormData) {
     const next = safeNext(String(formData.get("next") ?? ""));
     const fail = (error: string): never => redirect(`/insights/login?error=${error}&next=${encodeURIComponent(next)}`);
-
     if (!isConfigured()) fail("config");
 
     const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";

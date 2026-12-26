@@ -4,21 +4,24 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 export const COOKIE = "insights_session";
 export const MAX_AGE = 60 * 60 * 24 * 7;
 
+export const getUsername = () => process.env.INSIGHTS_USERNAME?.trim() || "Admin";
+
 function key() {
     const password = process.env.INSIGHTS_PASSWORD;
     const secret = process.env.INSIGHTS_SESSION_SECRET;
     if (!password || !secret || secret.length < 32) return null;
-    return `${secret}:${password}`;
+    return `${secret}:${getUsername()}:${password}`;
 }
 
 const sign = (value: string, secret: string) => createHmac("sha256", secret).update(value).digest("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest();
+const matches = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 
 export const isConfigured = () => key() !== null;
 
-export function checkPassword(input: string) {
-    const password = process.env.INSIGHTS_PASSWORD;
-    return Boolean(password) && timingSafeEqual(digest(input), digest(password!));
+export function checkPassword(password: string) {
+    if (!isConfigured()) return false;
+    return matches(password, process.env.INSIGHTS_PASSWORD!);
 }
 
 export function createSession() {
@@ -34,5 +37,5 @@ export function verifySession(token?: string) {
     const [expires, signature, extra] = token.split(".");
     if (!expires || !signature || extra !== undefined) return false;
     if (!(Number(expires) > Date.now() / 1000)) return false;
-    return timingSafeEqual(digest(signature), digest(sign(expires, secret)));
+    return matches(signature, sign(expires, secret));
 }
